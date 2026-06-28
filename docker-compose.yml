@@ -1,0 +1,160 @@
+# =============================================================================
+# cardence – Production-like Docker Compose
+# =============================================================================
+# No `version:` key — deprecated since Compose v2.
+# Usage:  docker compose up --build
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL – relational store for users, decks, cards
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    # WHY alpine: smaller image, faster pulls, same stability as full image.
+    container_name: cardence-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      # WHY: expose to host so devs can connect with pgAdmin / DBeaver.
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      # WHY named volume: survives `docker compose down` (data persistence).
+      - cardence-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cardence-net
+
+  # ---------------------------------------------------------------------------
+  # MinIO – S3-compatible object store for audio clips
+  # ---------------------------------------------------------------------------
+  minio:
+    image: minio/minio:latest
+    container_name: cardence-minio
+    restart: unless-stopped
+    # WHY --console-address: pin the console port so we can expose it reliably.
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      # WHY two ports: 9000 = S3 API, 9001 = web console for debugging.
+      - "${MINIO_API_HOST_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_HOST_PORT:-9001}:9001"
+    volumes:
+      - cardence-minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cardence-net
+
+  # ---------------------------------------------------------------------------
+  # MinIO init – one-shot sidecar that creates the default bucket
+  # ---------------------------------------------------------------------------
+  minio-init:
+    image: minio/mc:latest
+    container_name: cardence-minio-init
+    depends_on:
+      minio:
+        # WHY service_healthy: bucket creation must wait for MinIO readiness.
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/init.sh"]
+    volumes:
+      # WHY :ro – init script is read-only; no writes needed.
+      - ./infra/minio-init/init.sh:/init.sh:ro
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME}
+    networks:
+      - cardence-net
+    # WHY "no": this is a one-shot job; it should not restart after success.
+    restart: "no"
+
+  # ---------------------------------------------------------------------------
+  # Backend – Spring Boot API (no published ports; reached via Nginx proxy)
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cardence-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      # WHY "postgres" hostname: Docker DNS resolves to the postgres container.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      # WHY two endpoints: internal for server-side ops, external for presigned URLs.
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_EXTERNAL_ENDPOINT: http://localhost:${MINIO_API_HOST_PORT:-9000}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+    healthcheck:
+      # WHY /actuator/health: Spring Boot Actuator standard health endpoint.
+      # WHY wget not curl: Alpine-based JRE images don't include curl.
+      # wget -q --spider performs a HEAD request and exits 0 on success.
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - cardence-net
+    # WHY no ports: backend is only reachable through the Nginx reverse proxy
+    # in the frontend container, preventing direct external access.
+
+  # ---------------------------------------------------------------------------
+  # Frontend – React app served by Nginx (acts as reverse proxy to backend)
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cardence-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # WHY: single entry-point for the entire application.
+      - "${FRONTEND_HOST_PORT:-3000}:80"
+    networks:
+      - cardence-net
+
+# =============================================================================
+# Networks
+# =============================================================================
+networks:
+  cardence-net:
+    # WHY bridge: default driver; containers communicate by service name.
+    driver: bridge
+
+# =============================================================================
+# Volumes
+# =============================================================================
+volumes:
+  # WHY named volumes: data persists across container restarts and rebuilds.
+  cardence-pg-data:
+  cardence-minio-data:
+

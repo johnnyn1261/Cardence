@@ -1,0 +1,35 @@
+# =============================================================================
+# Cardence – Git Line Ending Configuration
+# =============================================================================
+# WHY this file?
+# On Windows, Git may convert LF to CRLF on checkout. Shell scripts with CRLF
+# will FAIL inside Linux containers with "/bin/sh: /init.sh: not found" or
+# mysterious parse errors. This file forces critical files to always use LF.
+
+# Default: auto-detect
+* text=auto
+
+# Force LF for ALL shell scripts (critical for Docker containers)
+*.sh text eol=lf
+
+# Force LF for Dockerfiles and compose files
+Dockerfile* text eol=lf
+docker-compose*.yml text eol=lf
+*.conf text eol=lf
+
+# Force LF for properties files used in containers
+*.properties text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Binary files — do not touch
+*.jar binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.webm binary
+*.ogg binary
+*.mp3 binary
+*.wav binary
+

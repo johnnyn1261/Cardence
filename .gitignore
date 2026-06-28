@@ -1,0 +1,39 @@
+# =============================================================================
+# Cardence – .gitignore
+# =============================================================================
+
+# ---- Secrets ----
+.env
+!.env.example
+
+# ---- Node / Frontend ----
+node_modules/
+dist/
+.vite/
+
+# ---- Java / Maven / Backend ----
+target/
+*.class
+*.jar
+*.war
+*.iml
+.idea/
+
+# ---- Docker ----
+docker-compose.override.yml
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ---- IDE ----
+.vscode/
+*.swp
+*.swo
+*~
+
+# ---- Gemini / Agent State ----
+.gemini/
+
+

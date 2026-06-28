@@ -1,0 +1,277 @@
+:root {
+  /* Colors — Material Design Dark Theme */
+  --bg-primary: #121212;
+  --bg-secondary: #1e1e1e; /* Elevation 1 */
+  --bg-tertiary: #232323;  /* Elevation 2 */
+  --bg-card: #1e1e1e;
+  --bg-card-hover: #2c2c2c; /* Elevation 4 */
+  --bg-navbar: #161616;
+  --bg-input: rgba(255, 255, 255, 0.05);
+
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-focus: rgb(108, 187, 175);
+
+  /* Text colors (Material Opacities) */
+  --text-primary: rgba(255, 255, 255, 0.87);
+  --text-secondary: rgba(255, 255, 255, 0.60);
+  --text-muted: rgba(255, 255, 255, 0.38);
+  --text-accent: rgb(108, 187, 175);
+
+  /* Solid Accents - Material UI Dark Defaults */
+  --accent-primary: rgb(108, 187, 175);
+  --accent-primary-hover: rgba(108, 187, 175, 0.08);
+  --accent-primary-active: rgba(108, 187, 175, 0.24);
+  --accent-primary-contained: rgb(108, 187, 175);
+  --accent-primary-contained-hover: #4ca99c;
+  --accent-primary-text: #121212;
+  
+  --accent-secondary: #85a9d6; /* Harmonious Slate/Light Navy */
+  --accent-success: #81c784;   /* MUI success green */
+  --accent-error: #f44336;     /* MUI error red */
+  --accent-warning: #ffb74d;   /* MUI warning orange */
+
+  /* Typography */
+  --emoji-font-default: -apple-system, BlinkMacSystemFont, "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+  --emoji-font-family: var(--emoji-font-default);
+  --font-family-text: 'Roboto', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-family: var(--font-family-text), var(--emoji-font-family);
+  --font-xs: 0.75rem;
+  --font-sm: 0.875rem;
+  --font-base: 1rem;
+  --font-lg: 1.125rem;
+  --font-xl: 1.25rem;
+  --font-2xl: 1.5rem;
+  --font-3xl: 1.875rem;
+  --font-4xl: 2.25rem;
+  --font-5xl: 3rem;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Borders & Radius (MUI default is 4px, but modern Material Design 3 uses 8px/12px/16px. Let's use 8px for cards/inputs to look sleek) */
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-full: 9999px;
+
+  /* Shadows - Authentic Material UI Elevations */
+  /* Elevation 1 (Card default) */
+  --shadow-sm: 0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 1px 3px 0px rgba(0, 0, 0, 0.12);
+  /* Elevation 4 (Hover / Button) */
+  --shadow-md: 0px 2px 4px -1px rgba(0, 0, 0, 0.2), 0px 4px 5px 0px rgba(0, 0, 0, 0.14), 0px 1px 10px 0px rgba(0, 0, 0, 0.12);
+  /* Elevation 8 (Main Auth Card / Dialog) */
+  --shadow-lg: 0px 5px 5px -3px rgba(0, 0, 0, 0.2), 0px 8px 10px 1px rgba(0, 0, 0, 0.14), 0px 3px 14px 2px rgba(0, 0, 0, 0.12);
+  /* Elevation 24 */
+  --shadow-xl: 0px 11px 15px -7px rgba(0, 0, 0, 0.2), 0px 24px 38px 3px rgba(0, 0, 0, 0.14), 0px 9px 46px 8px rgba(0, 0, 0, 0.12);
+  
+  --shadow-glow: none; /* No neon/glass glow in Material UI */
+
+  /* Transitions - Material standard transition timing function */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 375ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* User Preferences defaults */
+  --card-font-family: var(--font-family);
+  --border-hover: rgba(255, 255, 255, 0.2);
+}
+
+/* =============================================================================
+   Light Theme Override
+   ============================================================================= */
+:root[data-theme="light"] {
+  --bg-primary: #f8f9fa;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f1f3f5;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f3f5;
+  --bg-navbar: #ffffff;
+  --bg-input: rgba(0, 0, 0, 0.05);
+
+  --border-subtle: rgba(0, 0, 0, 0.12);
+  --border-focus: #2d7a6e;
+  --border-hover: rgba(0, 0, 0, 0.15);
+
+  /* Text colors (Material Light Opacities) */
+  --text-primary: rgba(0, 0, 0, 0.87);
+  --text-secondary: rgba(0, 0, 0, 0.60);
+  --text-muted: rgba(0, 0, 0, 0.38);
+  --text-accent: #2d7a6e;
+
+  --accent-primary: #2d7a6e;
+  --accent-primary-hover: rgba(45, 122, 110, 0.08);
+  --accent-primary-active: rgba(45, 122, 110, 0.24);
+  --accent-primary-contained: #2d7a6e;
+  --accent-primary-contained-hover: #1e564d;
+  --accent-secondary: rgb(11, 45, 82); /* Deep Navy Blue */
+  --accent-primary-text: #ffffff;
+
+  /* Shadows - softer for light background */
+  --shadow-sm: 0px 2px 1px -1px rgba(0, 0, 0, 0.05), 0px 1px 1px 0px rgba(0, 0, 0, 0.05), 0px 1px 3px 0px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0px 2px 4px -1px rgba(0, 0, 0, 0.05), 0px 4px 5px 0px rgba(0, 0, 0, 0.05), 0px 1px 10px 0px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0px 5px 5px -3px rgba(0, 0, 0, 0.05), 0px 8px 10px 1px rgba(0, 0, 0, 0.05), 0px 3px 14px 2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0px 11px 15px -7px rgba(0, 0, 0, 0.05), 0px 24px 38px 3px rgba(0, 0, 0, 0.05), 0px 9px 46px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* =============================================================================
+   Color Theme Accent Selectors
+   ============================================================================= */
+
+/* Blue Theme (Default) */
+:root[data-color="blue"] {
+  --accent-primary: #90caf9;
+  --accent-primary-hover: rgba(144, 202, 249, 0.08);
+  --accent-primary-active: rgba(144, 202, 249, 0.24);
+  --accent-primary-contained: #90caf9;
+  --accent-primary-contained-hover: #42a5f5;
+  --accent-secondary: #80deea; /* Harmonious Cyan/Teal */
+}
+:root[data-theme="light"][data-color="blue"] {
+  --accent-primary: #1976d2;
+  --accent-primary-hover: rgba(25, 118, 210, 0.08);
+  --accent-primary-active: rgba(25, 118, 210, 0.24);
+  --accent-primary-contained: #1976d2;
+  --accent-primary-contained-hover: #1565c0;
+  --accent-secondary: #00838f; /* Harmonious Cyan/Teal */
+  --accent-primary-text: #ffffff;
+}
+
+/* Purple Theme */
+:root[data-color="purple"] {
+  --accent-primary: #ce93d8;
+  --accent-primary-hover: rgba(206, 147, 216, 0.08);
+  --accent-primary-active: rgba(206, 147, 216, 0.24);
+  --accent-primary-contained: #ce93d8;
+  --accent-primary-contained-hover: #ab47bc;
+  --accent-secondary: #f48fb1; /* Harmonious Pink/Rose */
+}
+:root[data-theme="light"][data-color="purple"] {
+  --accent-primary: #9c27b0;
+  --accent-primary-hover: rgba(156, 39, 176, 0.08);
+  --accent-primary-active: rgba(156, 39, 176, 0.24);
+  --accent-primary-contained: #9c27b0;
+  --accent-primary-contained-hover: #7b1fa2;
+  --accent-secondary: #d81b60; /* Harmonious Pink/Rose */
+  --accent-primary-text: #ffffff;
+}
+
+/* Green Theme */
+:root[data-color="green"] {
+  --accent-primary: #a5d6a7;
+  --accent-primary-hover: rgba(165, 214, 167, 0.08);
+  --accent-primary-active: rgba(165, 214, 167, 0.24);
+  --accent-primary-contained: #a5d6a7;
+  --accent-primary-contained-hover: #66bb6a;
+  --accent-secondary: #80cbc4; /* Harmonious Teal/Cyan */
+}
+:root[data-theme="light"][data-color="green"] {
+  --accent-primary: #2e7d32;
+  --accent-primary-hover: rgba(46, 125, 50, 0.08);
+  --accent-primary-active: rgba(46, 125, 50, 0.24);
+  --accent-primary-contained: #2e7d32;
+  --accent-primary-contained-hover: #1b5e20;
+  --accent-secondary: #00695c; /* Harmonious Teal/Cyan */
+  --accent-primary-text: #ffffff;
+}
+
+/* Orange Theme */
+:root[data-color="orange"] {
+  --accent-primary: #ffcc80;
+  --accent-primary-hover: rgba(255, 204, 128, 0.08);
+  --accent-primary-active: rgba(255, 204, 128, 0.24);
+  --accent-primary-contained: #ffcc80;
+  --accent-primary-contained-hover: #ffa726;
+  --accent-secondary: #ffe082; /* Harmonious Amber/Yellow */
+}
+:root[data-theme="light"][data-color="orange"] {
+  --accent-primary: #e65100;
+  --accent-primary-hover: rgba(230, 81, 0, 0.08);
+  --accent-primary-active: rgba(230, 81, 0, 0.24);
+  --accent-primary-contained: #e65100;
+  --accent-primary-contained-hover: #bf360c;
+  --accent-secondary: #ff8f00; /* Harmonious Amber/Yellow */
+  --accent-primary-text: #ffffff;
+}
+
+/* Teal Navy Theme */
+:root[data-color="teal-navy"] {
+  --accent-primary: rgb(108, 187, 175);
+  --accent-primary-hover: rgba(108, 187, 175, 0.08);
+  --accent-primary-active: rgba(108, 187, 175, 0.24);
+  --accent-primary-contained: rgb(108, 187, 175);
+  --accent-primary-contained-hover: #4ca99c;
+  --accent-secondary: #85a9d6; /* Harmonious Slate/Light Navy */
+}
+:root[data-theme="light"][data-color="teal-navy"] {
+  --accent-primary: #2d7a6e;
+  --accent-primary-hover: rgba(45, 122, 110, 0.08);
+  --accent-primary-active: rgba(45, 122, 110, 0.24);
+  --accent-primary-contained: #2d7a6e;
+  --accent-primary-contained-hover: #1e564d;
+  --accent-secondary: rgb(11, 45, 82); /* Deep Navy Blue */
+  --accent-primary-text: #ffffff;
+}
+
+/* High Contrast Theme */
+:root[data-color="high-contrast"] {
+  --accent-primary: #ffffff;
+  --accent-primary-hover: rgba(255, 255, 255, 0.15);
+  --accent-primary-active: rgba(255, 255, 255, 0.3);
+  --accent-primary-contained: #ffffff;
+  --accent-primary-contained-hover: #e0e0e0;
+  --accent-secondary: #ffffff;
+  --accent-primary-text: #000000;
+
+  --bg-primary: #000000;
+  --bg-secondary: #000000;
+  --bg-tertiary: #000000;
+  --bg-card: #000000;
+  --bg-card-hover: #1a1a1a;
+  --bg-navbar: #000000;
+  --bg-input: #000000;
+
+  --border-subtle: #ffffff;
+  --border-focus: #ffffff;
+  --border-hover: #ffffff;
+
+  --text-primary: #ffffff;
+  --text-secondary: #ffffff;
+  --text-muted: #e0e0e0;
+  --text-accent: #ffffff;
+}
+:root[data-theme="light"][data-color="high-contrast"] {
+  --accent-primary: #000000;
+  --accent-primary-hover: rgba(0, 0, 0, 0.15);
+  --accent-primary-active: rgba(0, 0, 0, 0.3);
+  --accent-primary-contained: #000000;
+  --accent-primary-contained-hover: #333333;
+  --accent-secondary: #000000;
+  --accent-primary-text: #ffffff;
+
+  --bg-primary: #ffffff;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f0f0f0;
+  --bg-navbar: #ffffff;
+  --bg-input: #ffffff;
+
+  --border-subtle: #000000;
+  --border-focus: #000000;
+  --border-hover: #000000;
+
+  --text-primary: #000000;
+  --text-secondary: #000000;
+  --text-muted: #333333;
+  --text-accent: #000000;
+}

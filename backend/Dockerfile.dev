@@ -1,0 +1,34 @@
+# =============================================================================
+# Cardence Backend - Development Dockerfile
+# =============================================================================
+# WHY a separate dev Dockerfile: In development we want hot-reload via
+# spring-boot-devtools, a remote debugger, and fast feedback loops. The
+# production multi-stage build optimizes for size; this one optimizes for
+# developer experience.
+
+# WHY maven base image: Provides a fully working Maven + JDK environment
+# without needing to bootstrap the Maven wrapper. Simpler and more reliable
+# for local development containers.
+FROM maven:3.9-eclipse-temurin-21-alpine
+
+WORKDIR /app
+
+# WHY copy pom.xml first: Same layer-caching trick as production — avoid
+# re-downloading dependencies on every code change.
+COPY pom.xml ./
+RUN mvn dependency:go-offline -B
+
+# WHY copy src after dependencies: Only recompile, don't re-download.
+COPY src ./src
+
+# WHY expose two ports:
+#   8080 — Spring Boot HTTP server
+#   5005 — JVM remote debug (JDWP) for IDE attachment
+EXPOSE 8080 5005
+
+# WHY spring-boot:run with JDWP: spring-boot:run enables devtools auto-restart
+# on classpath changes. The -agentlib flag starts the JDWP debug agent so an
+# IDE can attach remotely. suspend=n means the app starts without waiting for
+# a debugger connection.
+CMD ["mvn", "spring-boot:run", "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"]
+

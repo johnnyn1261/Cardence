@@ -1,0 +1,50 @@
+# =============================================================================
+# cardence – Development Overrides
+# =============================================================================
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#
+# This file overrides production defaults with dev-friendly settings:
+#   - Hot-reload via volume-mounted source directories
+#   - Debug ports exposed (e.g., JDWP on 5005)
+#   - Dev Spring profile activated
+#   - Vite dev server instead of Nginx
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # Backend – dev build with hot-reload and remote debugging
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    volumes:
+      # WHY :ro – prevent the container from writing back into host source.
+      - ./backend/src:/app/src:ro
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+    ports:
+      # WHY 8080: expose API directly for Vite proxy during development.
+      - "8080:8080"
+      # WHY 5005: JDWP remote debug port for IDE attachment.
+      - "5005:5005"
+
+  # ---------------------------------------------------------------------------
+  # Frontend – Vite dev server with HMR
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    volumes:
+      # WHY bind mount: enables Hot Module Replacement (HMR) on save.
+      - ./frontend/src:/app/src
+      # Mount configuration file to propagate HMR/proxy updates
+      - ./frontend/vite.config.js:/app/vite.config.js:ro
+      # WHY anonymous volume: keeps container's node_modules (platform-specific
+      # binaries) from being overwritten by the host bind mount.
+      - /app/node_modules
+    environment:
+      VITE_API_URL: http://localhost:8080
+
