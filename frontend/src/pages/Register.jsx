@@ -108,6 +108,7 @@ export default function Register() {
   return (
     <div className="auth-page">
       <div className="auth-card">
+        <Link to="/" className="auth-card__close" title="Back to home">×</Link>
         <div className="auth-card__logo">
           <h1>Cardence</h1>
           <p>Create your account to get started.</p>

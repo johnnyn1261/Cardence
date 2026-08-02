@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 
 const getTodayDateString = () => {
   const d = new Date();
@@ -760,6 +761,7 @@ export default function SettingsPage() {
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

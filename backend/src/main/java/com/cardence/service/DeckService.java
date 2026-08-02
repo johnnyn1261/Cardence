@@ -48,8 +48,15 @@ public class DeckService {
     public List<DeckResponse> getUserDecks(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        return deckRepository.findByOwnerId(user.getId())
-                .stream()
+        
+        List<Deck> ownedDecks = deckRepository.findByOwnerId(user.getId());
+        List<Deck> sharedDecks = deckRepository.findDecksInSharedCollections(user.getId());
+
+        List<Deck> allDecks = new java.util.ArrayList<>(ownedDecks);
+        allDecks.addAll(sharedDecks);
+
+        return allDecks.stream()
+                .distinct()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }

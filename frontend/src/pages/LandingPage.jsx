@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Footer from '../components/Footer';
 import cardenceLogo from '../assets/cardence.png';
 import '../styles/landing.css';
 
@@ -40,11 +41,6 @@ export default function LandingPage() {
 
   return (
     <div className="landing-page">
-      {/* Background Ambient Glows */}
-      <div className="landing-page__glow landing-page__glow--1" />
-      <div className="landing-page__glow landing-page__glow--2" />
-      <div className="landing-page__glow landing-page__glow--3" />
-
       {/* Header */}
       <header className="landing-header">
         <Link to="/" className="landing-header__brand">
@@ -65,14 +61,9 @@ export default function LandingPage() {
               Go to Dashboard
             </Link>
           ) : (
-            <>
-              <Link to="/login" className="btn-landing-secondary">
-                Sign In
-              </Link>
-              <Link to="/login" className="btn-landing-get-started">
-                Get Started
-              </Link>
-            </>
+            <Link to="/login" className="btn-landing-get-started">
+              Get Started
+            </Link>
           )}
         </div>
       </header>
@@ -85,7 +76,7 @@ export default function LandingPage() {
           </div>
           <h1 className="hero-title">
             Master Any Subject, <br />
-            <span className="hero-title__gradient">Together in Real Time.</span>
+            <span className="hero-title__accent">Together in Real Time.</span>
           </h1>
           <p className="hero-subtitle">
             Cardence combines voice-recorded flashcards, real-time shared collections, and intelligent progress tracking into a sleek, seamless workspace designed for collaborative learning.
@@ -375,18 +366,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="landing-footer">
-        <div className="landing-container" style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-          <div className="landing-footer__brand">
-            <img src={cardenceLogo} alt="Cardence Logo" style={{ height: '24px' }} />
-            <span>Cardence</span>
-          </div>
-          <div>
-            © {new Date().getFullYear()} Cardence. All rights reserved.
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

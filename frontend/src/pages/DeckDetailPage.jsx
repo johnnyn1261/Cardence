@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../api/client';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 
 const slugify = (text) => {
   if (!text) return '';
@@ -1103,6 +1104,7 @@ export default function DeckDetailPage() {
           </div>
         </div>
       )}
+      <Footer />
     </div>
   );
 }

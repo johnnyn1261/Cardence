@@ -11,5 +11,8 @@ public interface DeckRepository extends JpaRepository<Deck, Long> {
 
     @Query("SELECT d FROM Deck d JOIN DeckShare ds ON ds.deck = d WHERE ds.sharedWith.id = :userId")
     List<Deck> findDecksSharedWithUser(Long userId);
+
+    @Query("SELECT d FROM Deck d JOIN CollectionShare cs ON cs.collection = d.collection WHERE cs.sharedWith.id = :userId AND cs.status = 'ACCEPTED'")
+    List<Deck> findDecksInSharedCollections(@org.springframework.data.repository.query.Param("userId") Long userId);
 }
 

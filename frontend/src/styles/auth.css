@@ -21,6 +21,28 @@
   animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.auth-card__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted, rgba(255, 255, 255, 0.38));
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm, 4px);
+  text-decoration: none;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+  z-index: 10;
+}
+
+.auth-card__close:hover {
+  color: var(--text-primary, rgba(255, 255, 255, 0.87));
+  background: rgba(255, 255, 255, 0.08);
+}
+
 @keyframes slideUp {
   from {
     opacity: 0;

@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../api/client';
 import Navbar from '../components/Navbar';
 import ShareCollectionModal from '../components/ShareCollectionModal';
+import Footer from '../components/Footer';
 
 const slugify = (text) => {
   if (!text) return '';
@@ -1012,6 +1013,7 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+      <Footer />
     </div>
   );
 }

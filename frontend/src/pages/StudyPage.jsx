@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../api/client';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 
 const getTodayDateString = () => {
   const d = new Date();
@@ -595,6 +596,7 @@ export default function StudyPage() {
           )}
         </div>
       </main>
+      <Footer />
     </div>
   );
 }
