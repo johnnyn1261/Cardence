@@ -133,7 +133,17 @@ export default function DeckDetailPage() {
     }
     setFlippedCardIds([]);
     setDeckFilterQuery('');
+
+    const handleSharedUpdate = () => {
+      if (!isNaN(deckId)) {
+        fetchDeckMetadata();
+        fetchCards();
+      }
+    };
+    window.addEventListener('shared-collection-updated', handleSharedUpdate);
+
     return () => {
+      window.removeEventListener('shared-collection-updated', handleSharedUpdate);
       if (audioInstance) {
         audioInstance.pause();
       }

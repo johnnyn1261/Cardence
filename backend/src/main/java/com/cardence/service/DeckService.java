@@ -6,12 +6,14 @@ import com.cardence.model.Collection;
 import com.cardence.model.Deck;
 import com.cardence.model.User;
 import com.cardence.repository.CollectionRepository;
+import com.cardence.repository.CollectionShareRepository;
 import com.cardence.repository.DeckRepository;
 import com.cardence.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -21,11 +23,26 @@ public class DeckService {
     private final DeckRepository deckRepository;
     private final UserRepository userRepository;
     private final CollectionRepository collectionRepository;
+    private final CollectionShareRepository collectionShareRepository;
+    private final NotificationService notificationService;
+    private final CollectionService collectionService;
 
-    public DeckService(DeckRepository deckRepository, UserRepository userRepository, CollectionRepository collectionRepository) {
+    public DeckService(DeckRepository deckRepository, UserRepository userRepository, 
+                       CollectionRepository collectionRepository, CollectionShareRepository collectionShareRepository,
+                       NotificationService notificationService, CollectionService collectionService) {
         this.deckRepository = deckRepository;
         this.userRepository = userRepository;
         this.collectionRepository = collectionRepository;
+        this.collectionShareRepository = collectionShareRepository;
+        this.notificationService = notificationService;
+        this.collectionService = collectionService;
+    }
+
+    private boolean hasAccessToCollection(User user, Collection collection) {
+        if (collection.getOwner().getId().equals(user.getId())) {
+            return true;
+        }
+        return collectionShareRepository.existsByCollectionAndSharedWithAndStatus(collection, user, "ACCEPTED");
     }
 
     public List<DeckResponse> getUserDecks(String username) {
@@ -47,13 +64,24 @@ public class DeckService {
         if (request.collectionId() != null) {
             Collection collection = collectionRepository.findById(request.collectionId())
                     .orElseThrow(() -> new IllegalArgumentException("Collection not found"));
-            if (!collection.getOwner().getId().equals(user.getId())) {
-                throw new IllegalStateException("You do not own this collection");
+            if (!hasAccessToCollection(user, collection)) {
+                throw new IllegalStateException("You do not have access to this collection");
             }
             deck.setCollection(collection);
         }
         
         Deck savedDeck = deckRepository.save(deck);
+
+        if (savedDeck.getCollection() != null) {
+            collectionService.notifyCollaborators(savedDeck.getCollection(), user, "SHARED_COLLECTION_UPDATED", Map.of(
+                    "collectionId", savedDeck.getCollection().getId(),
+                    "collectionName", savedDeck.getCollection().getName(),
+                    "action", "A new deck was added",
+                    "deckTitle", savedDeck.getTitle(),
+                    "actorDisplayName", user.getDisplayName()
+            ));
+        }
+
         return mapToResponse(savedDeck);
     }
 
@@ -64,8 +92,11 @@ public class DeckService {
         Deck deck = deckRepository.findById(deckId)
                 .orElseThrow(() -> new IllegalArgumentException("Deck not found"));
 
-        if (!deck.getOwner().getId().equals(user.getId())) {
-            throw new IllegalStateException("You do not own this deck");
+        boolean isOwner = deck.getOwner().getId().equals(user.getId());
+        boolean hasCollectionAccess = deck.getCollection() != null && hasAccessToCollection(user, deck.getCollection());
+
+        if (!isOwner && !hasCollectionAccess) {
+            throw new IllegalStateException("You do not have access to this deck");
         }
 
         deck.setTitle(request.title());
@@ -75,8 +106,8 @@ public class DeckService {
         if (request.collectionId() != null) {
             Collection collection = collectionRepository.findById(request.collectionId())
                     .orElseThrow(() -> new IllegalArgumentException("Collection not found"));
-            if (!collection.getOwner().getId().equals(user.getId())) {
-                throw new IllegalStateException("You do not own this collection");
+            if (!hasAccessToCollection(user, collection)) {
+                throw new IllegalStateException("You do not have access to this collection");
             }
             deck.setCollection(collection);
         } else {
@@ -84,6 +115,17 @@ public class DeckService {
         }
 
         Deck savedDeck = deckRepository.save(deck);
+
+        if (savedDeck.getCollection() != null) {
+            collectionService.notifyCollaborators(savedDeck.getCollection(), user, "SHARED_COLLECTION_UPDATED", Map.of(
+                    "collectionId", savedDeck.getCollection().getId(),
+                    "collectionName", savedDeck.getCollection().getName(),
+                    "action", "A deck was updated",
+                    "deckTitle", savedDeck.getTitle(),
+                    "actorDisplayName", user.getDisplayName()
+            ));
+        }
+
         return mapToResponse(savedDeck);
     }
 
@@ -94,11 +136,27 @@ public class DeckService {
         Deck deck = deckRepository.findById(deckId)
                 .orElseThrow(() -> new IllegalArgumentException("Deck not found"));
 
-        if (!deck.getOwner().getId().equals(user.getId())) {
-            throw new IllegalStateException("You do not own this deck");
+        boolean isOwner = deck.getOwner().getId().equals(user.getId());
+        boolean hasCollectionAccess = deck.getCollection() != null && hasAccessToCollection(user, deck.getCollection());
+
+        if (!isOwner && !hasCollectionAccess) {
+            throw new IllegalStateException("You do not have access to this deck");
         }
 
+        Collection deckCollection = deck.getCollection();
+        String deckTitle = deck.getTitle();
+        
         deckRepository.delete(deck);
+
+        if (deckCollection != null) {
+            collectionService.notifyCollaborators(deckCollection, user, "SHARED_COLLECTION_UPDATED", Map.of(
+                    "collectionId", deckCollection.getId(),
+                    "collectionName", deckCollection.getName(),
+                    "action", "A deck was deleted",
+                    "deckTitle", deckTitle,
+                    "actorDisplayName", user.getDisplayName()
+            ));
+        }
     }
 
     public DeckResponse getDeck(String username, Long deckId) {
@@ -108,7 +166,10 @@ public class DeckService {
         Deck deck = deckRepository.findById(deckId)
                 .orElseThrow(() -> new IllegalArgumentException("Deck not found"));
 
-        if (!deck.getOwner().getId().equals(user.getId()) && !deck.isPublic()) {
+        boolean isOwner = deck.getOwner().getId().equals(user.getId());
+        boolean hasCollectionAccess = deck.getCollection() != null && hasAccessToCollection(user, deck.getCollection());
+
+        if (!isOwner && !hasCollectionAccess && !deck.isPublic()) {
             throw new IllegalStateException("Access denied");
         }
 
@@ -122,8 +183,11 @@ public class DeckService {
         Deck deck = deckRepository.findById(deckId)
                 .orElseThrow(() -> new IllegalArgumentException("Deck not found"));
 
-        if (!deck.getOwner().getId().equals(user.getId())) {
-            throw new IllegalStateException("You do not own this deck");
+        boolean isOwner = deck.getOwner().getId().equals(user.getId());
+        boolean hasCollectionAccess = deck.getCollection() != null && hasAccessToCollection(user, deck.getCollection());
+
+        if (!isOwner && !hasCollectionAccess) {
+            throw new IllegalStateException("You do not have access to this deck");
         }
 
         deck.setFavorite(!deck.isFavorite());

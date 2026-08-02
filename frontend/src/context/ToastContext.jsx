@@ -24,9 +24,6 @@ export function ToastProvider({ children }) {
         <div className="toast-container">
           {toasts.map(toast => (
             <div key={toast.id} className={`toast toast--${toast.type}`}>
-              <span className="toast__icon">
-                {toast.type === 'error' || toast.type === 'warning' ? '⚠️' : toast.type === 'success' ? '✅' : 'ℹ️'}
-              </span>
               <span className="toast__message">{toast.message}</span>
               <button className="toast__dismiss" onClick={() => dismissToast(toast.id)} aria-label="Dismiss">×</button>
             </div>

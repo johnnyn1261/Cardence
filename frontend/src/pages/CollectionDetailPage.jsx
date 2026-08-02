@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../api/client';
 import Navbar from '../components/Navbar';
+import ShareCollectionModal from '../components/ShareCollectionModal';
 
 const slugify = (text) => {
   if (!text) return '';
@@ -28,6 +29,7 @@ export default function CollectionDetailPage() {
   const [collections, setCollections] = useState([]);
 
   // Modals
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const [folderModalOpen, setFolderModalOpen] = useState(false);
   const [folderName, setFolderName] = useState('');
   const [folderDescription, setFolderDescription] = useState('');
@@ -85,6 +87,15 @@ export default function CollectionDetailPage() {
       fetchCollections();
       fetchCollectionDecks();
     }
+
+    const handleSharedUpdate = () => {
+      if (!isNaN(collectionId)) {
+        fetchCollections();
+        fetchCollectionDecks();
+      }
+    };
+    window.addEventListener('shared-collection-updated', handleSharedUpdate);
+    return () => window.removeEventListener('shared-collection-updated', handleSharedUpdate);
   }, [urlCollectionId]);
 
   // Deck Modals and Submission
@@ -245,13 +256,25 @@ export default function CollectionDetailPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-2)' }}>
                 <span style={{ fontSize: '2rem', display: 'inline-flex', alignItems: 'center' }}>📁</span>
                 <h1 style={{ margin: 0 }}>{activeCollection?.name}</h1>
+                {activeCollection?.isShared && (
+                  <span className="collection-shared-badge" style={{ marginLeft: 'var(--space-2)' }} title={`${activeCollection.collaboratorCount} collaborator(s)`}>
+                    👥 {activeCollection.collaboratorCount > 0 && activeCollection.collaboratorCount}
+                  </span>
+                )}
               </div>
               <p className="deck-detail__desc">{activeCollection?.description || 'No description provided.'}</p>
             </div>
             <div className="deck-detail__actions" style={{ display: 'flex', gap: 'var(--space-3)' }}>
-              <button className="btn-accent" onClick={(e) => openEditFolderModal(activeCollection, e)}>
-                ✏️ Edit Collection
-              </button>
+              {activeCollection?.isOwner !== false && (
+                <>
+                  <button className="btn-accent" onClick={() => setShareModalOpen(true)}>
+                    👥 Share
+                  </button>
+                  <button className="btn-accent" onClick={(e) => openEditFolderModal(activeCollection, e)}>
+                    ✏️ Edit Collection
+                  </button>
+                </>
+              )}
               <button className="btn-accent" onClick={openCreateDeckModal}>
                 🃏 Create Deck Here
               </button>
@@ -470,6 +493,18 @@ export default function CollectionDetailPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Share Modal */}
+      {shareModalOpen && activeCollection && (
+        <ShareCollectionModal
+          collection={activeCollection}
+          isOwner={activeCollection.isOwner !== false}
+          onClose={() => {
+            setShareModalOpen(false);
+            fetchCollections();
+          }}
+        />
       )}
 
       {/* Custom Confirm Dialog */}

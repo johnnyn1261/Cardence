@@ -6,13 +6,19 @@ import com.cardence.model.FriendshipStatus;
 import com.cardence.model.User;
 import com.cardence.repository.FriendshipRepository;
 import com.cardence.repository.UserRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import com.cardence.model.CollectionShare;
+import com.cardence.repository.CollectionShareRepository;
 
 @Service
 @Transactional
@@ -20,10 +26,17 @@ public class FriendshipService {
 
     private final FriendshipRepository friendshipRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
+    private final CollectionShareRepository collectionShareRepository;
 
-    public FriendshipService(FriendshipRepository friendshipRepository, UserRepository userRepository) {
+    public FriendshipService(FriendshipRepository friendshipRepository,
+                             UserRepository userRepository,
+                             NotificationService notificationService,
+                             CollectionShareRepository collectionShareRepository) {
         this.friendshipRepository = friendshipRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
+        this.collectionShareRepository = collectionShareRepository;
     }
 
     public List<FriendResponse> getFriends(String username) {
@@ -112,7 +125,7 @@ public class FriendshipService {
         Friendship friendship = new Friendship(requester, receiver, FriendshipStatus.PENDING);
         friendshipRepository.save(friendship);
 
-        return new FriendResponse(
+        FriendResponse response = new FriendResponse(
                 friendship.getId(),
                 receiver.getId(),
                 receiver.getUsername(),
@@ -121,6 +134,20 @@ public class FriendshipService {
                 receiver.getAvatar() != null ? receiver.getAvatar() : "",
                 "PENDING_SENT"
         );
+
+        // Real-time notification to receiver
+        FriendResponse notificationForReceiver = new FriendResponse(
+                friendship.getId(),
+                requester.getId(),
+                requester.getUsername(),
+                requester.getDisplayName() != null ? requester.getDisplayName() : requester.getUsername(),
+                requester.getEmail(),
+                requester.getAvatar() != null ? requester.getAvatar() : "",
+                "PENDING_RECEIVED"
+        );
+        notificationService.sendNotification(receiver.getUsername(), "FRIEND_REQUEST_RECEIVED", notificationForReceiver);
+
+        return response;
     }
 
     public FriendResponse acceptFriendRequest(String receiverUsername, Long friendshipId) {
@@ -138,7 +165,7 @@ public class FriendshipService {
         friendshipRepository.save(friendship);
 
         User friend = friendship.getRequester();
-        return new FriendResponse(
+        FriendResponse response = new FriendResponse(
                 friendship.getId(),
                 friend.getId(),
                 friend.getUsername(),
@@ -147,6 +174,20 @@ public class FriendshipService {
                 friend.getAvatar() != null ? friend.getAvatar() : "",
                 "ACCEPTED"
         );
+
+        // Real-time notification to requester
+        FriendResponse notificationForRequester = new FriendResponse(
+                friendship.getId(),
+                receiver.getId(),
+                receiver.getUsername(),
+                receiver.getDisplayName() != null ? receiver.getDisplayName() : receiver.getUsername(),
+                receiver.getEmail(),
+                receiver.getAvatar() != null ? receiver.getAvatar() : "",
+                "ACCEPTED"
+        );
+        notificationService.sendNotification(friend.getUsername(), "FRIEND_REQUEST_ACCEPTED", notificationForRequester);
+
+        return response;
     }
 
     public void deleteFriendship(String username, Long friendshipId) {
@@ -160,10 +201,33 @@ public class FriendshipService {
             throw new IllegalArgumentException("You are not part of this friendship relation");
         }
 
+        User otherUser = friendship.getRequester().equals(user) ? friendship.getReceiver() : friendship.getRequester();
+        
+        // Revoke all collection shares between these two users (both pending & accepted)
+        List<CollectionShare> shares = collectionShareRepository.findAllSharesBetweenUsers(user, otherUser);
+        if (!shares.isEmpty()) {
+            collectionShareRepository.deleteAll(shares);
+            notificationService.sendNotification(user.getUsername(), "SHARED_COLLECTION_UPDATED", Map.of(
+                    "action", "Friendship ended, shared collections revoked",
+                    "actorDisplayName", user.getDisplayName() != null ? user.getDisplayName() : user.getUsername()
+            ));
+            notificationService.sendNotification(otherUser.getUsername(), "SHARED_COLLECTION_UPDATED", Map.of(
+                    "action", "Friendship ended, shared collections revoked",
+                    "actorDisplayName", user.getDisplayName() != null ? user.getDisplayName() : user.getUsername()
+            ));
+        }
+
         friendshipRepository.delete(friendship);
+
+        // Real-time notification to other user
+        notificationService.sendNotification(otherUser.getUsername(), "FRIEND_RELATION_REMOVED", Map.of("friendshipId", friendshipId));
     }
 
     public List<FriendResponse> searchUsers(String currentUsername, String query) {
+        return searchUsers(currentUsername, query, 20);
+    }
+
+    public List<FriendResponse> searchUsers(String currentUsername, String query, int limit) {
         User currentUser = userRepository.findByUsername(currentUsername)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
@@ -171,17 +235,31 @@ public class FriendshipService {
             return new ArrayList<>();
         }
 
+        int maxLimit = limit > 0 && limit <= 50 ? limit : 20;
         String q = "%" + query.toLowerCase().trim() + "%";
-        List<User> matchedUsers = userRepository.searchUsersByQuery(q);
+        List<User> matchedUsers = userRepository.searchUsersByQuery(q, PageRequest.of(0, maxLimit))
+                .stream()
+                .filter(u -> !u.equals(currentUser))
+                .collect(Collectors.toList());
+
+        if (matchedUsers.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // Batch fetch all relations between currentUser and matchedUsers in 1 single query
+        List<Friendship> relations = friendshipRepository.findAllRelationsBetween(currentUser, matchedUsers);
+        Map<Long, Friendship> relationMap = new HashMap<>();
+        for (Friendship f : relations) {
+            Long otherUserId = f.getRequester().equals(currentUser) ? f.getReceiver().getId() : f.getRequester().getId();
+            relationMap.put(otherUserId, f);
+        }
 
         return matchedUsers.stream()
-                .filter(u -> !u.equals(currentUser))
                 .map(u -> {
-                    Optional<Friendship> relation = friendshipRepository.findRelation(currentUser, u);
+                    Friendship f = relationMap.get(u.getId());
                     String status = "NONE";
                     Long friendshipId = null;
-                    if (relation.isPresent()) {
-                         Friendship f = relation.get();
+                    if (f != null) {
                          friendshipId = f.getId();
                          if (f.getStatus() == FriendshipStatus.ACCEPTED) {
                              status = "ACCEPTED";

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../api/client';
 import Navbar from '../components/Navbar';
+import ShareCollectionModal from '../components/ShareCollectionModal';
 
 const slugify = (text) => {
   if (!text) return '';
@@ -74,6 +75,9 @@ export default function DashboardPage() {
   const [deckIsPublic, setDeckIsPublic] = useState(false);
   const [deckCollectionId, setDeckCollectionId] = useState('');
   const [editingDeck, setEditingDeck] = useState(null);
+
+  // Share modal state
+  const [shareModalCollection, setShareModalCollection] = useState(null);
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -203,6 +207,13 @@ export default function DashboardPage() {
     fetchDecks();
     fetchCollections();
     fetchAnalytics();
+
+    const handleSharedUpdate = () => {
+      fetchDecks();
+      fetchCollections();
+    };
+    window.addEventListener('shared-collection-updated', handleSharedUpdate);
+    return () => window.removeEventListener('shared-collection-updated', handleSharedUpdate);
   }, []);
 
   // Move Deck to Folder Integration
@@ -518,7 +529,12 @@ export default function DashboardPage() {
 
   const handleDeleteCollection = async (collectionId, e) => {
     e.stopPropagation();
-    const confirmed = await showConfirm('Are you sure you want to delete this collection? The decks inside will NOT be deleted.');
+    const collection = collections.find(c => c.id === collectionId);
+    let message = 'Are you sure you want to delete this collection? The decks inside will NOT be deleted.';
+    if (collection && collection.isShared && collection.collaboratorCount > 0) {
+      message = `Are you sure you want to delete '${collection.name}'? ${collection.collaboratorCount} collaborator(s) will also lose access to this collection.`;
+    }
+    const confirmed = await showConfirm(message);
     if (!confirmed) return;
     try {
       await apiFetch(`/collections/${collectionId}`, { method: 'DELETE' });
@@ -551,6 +567,8 @@ export default function DashboardPage() {
   };
 
   const standaloneDecks = decks.filter(d => d.collectionId === null);
+  const ownedCollections = collections.filter(c => c.isOwner !== false);
+  const sharedCollections = collections.filter(c => c.isOwner === false);
 
   return (
     <div className="dashboard">
@@ -624,12 +642,12 @@ export default function DashboardPage() {
           </div>
         ) : (
           <div className="dashboard__sections">
-            {collections.length > 0 && (
+            {ownedCollections.length > 0 && (
               <div className="dashboard__section">
                 <h3 className="section-title">Collections</h3>
                 <p className="section-subtitle">A Collection can contain one or more decks of flashcards</p>
                 <div className="folders-grid">
-                  {collections.map(folder => (
+                  {ownedCollections.map(folder => (
                     <div
                       className="folder-card"
                       key={folder.id}
@@ -657,6 +675,18 @@ export default function DashboardPage() {
                         <span className="folder-card__count">{folder.deckCount || 0} decks</span>
                         <div className="folder-card__actions">
                           <button
+                            className="btn-icon share-btn"
+                            onClick={(e) => { e.stopPropagation(); setShareModalCollection(folder); }}
+                            title="Share collection"
+                          >
+                            👥
+                            {folder.collaboratorCount > 0 && (
+                              <span className="share-btn__badge" title={`${folder.collaboratorCount} collaborator(s)`}>
+                                {folder.collaboratorCount}
+                              </span>
+                            )}
+                          </button>
+                          <button
                             className="btn-icon"
                             onClick={(e) => openEditFolderModal(folder, e)}
                             title="Edit collection"
@@ -678,7 +708,61 @@ export default function DashboardPage() {
               </div>
             )}
 
-            <div className="dashboard__section" style={{ marginTop: collections.length > 0 ? 'var(--space-8)' : '0' }}>
+            {sharedCollections.length > 0 && (
+              <div className="dashboard__section" style={{ marginTop: ownedCollections.length > 0 ? 'var(--space-8)' : '0' }}>
+                <h3 className="section-title shared-section-header">Shared With Me</h3>
+                <p className="section-subtitle">Collections shared with you by other users</p>
+                <div className="folders-grid">
+                  {sharedCollections.map(folder => (
+                    <div
+                      className="folder-card"
+                      key={folder.id}
+                      onClick={() => navigate(`/collections/${folder.id}-${slugify(folder.name)}`)}
+                      data-folder-id={folder.id}
+                      onDragOver={handleFolderDragOver}
+                      onDragEnter={handleFolderDragEnter}
+                      onDragLeave={handleFolderDragLeave}
+                      onDrop={(e) => handleFolderDrop(e, folder.id)}
+                    >
+                      <div className="folder-card__icon-row">
+                        <span className="folder-card__icon">📁</span>
+                        <button
+                          type="button"
+                          className={`btn-favorite ${folder.isFavorite ? 'btn-favorite--active' : ''}`}
+                          onClick={(e) => handleToggleCollectionFavorite(folder.id, e)}
+                          title={folder.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                        >
+                          {folder.isFavorite ? '★' : '☆'}
+                        </button>
+                      </div>
+                      <h4 className="folder-card__title">{folder.name}</h4>
+                      <p className="folder-card__desc">{folder.description || 'No description provided.'}</p>
+                      <div className="folder-card__footer">
+                        <span className="folder-card__count">{folder.deckCount || 0} decks • By {folder.ownerDisplayName || folder.ownerUsername}</span>
+                        <div className="folder-card__actions">
+                          <button
+                            className="btn-icon"
+                            onClick={(e) => openEditFolderModal(folder, e)}
+                            title="Edit collection"
+                          >
+                            ✏️
+                          </button>
+                          <button
+                            className="btn-icon btn-icon--danger leave-btn"
+                            onClick={(e) => { e.stopPropagation(); setShareModalCollection(folder); }}
+                            title="Leave collection"
+                          >
+                            🚪
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="dashboard__section" style={{ marginTop: (ownedCollections.length > 0 || sharedCollections.length > 0) ? 'var(--space-8)' : '0' }}>
               <h3 className="section-title">Other Decks</h3>
               <p className="section-subtitle">Decks of flashcards not associated with a collection</p>
               {standaloneDecks.length === 0 ? (
@@ -745,6 +829,18 @@ export default function DashboardPage() {
           </div>
         )}
       </main>
+
+      {/* Share Modal */}
+      {shareModalCollection && (
+        <ShareCollectionModal
+          collection={shareModalCollection}
+          isOwner={shareModalCollection.isOwner !== false}
+          onClose={() => {
+            setShareModalCollection(null);
+            fetchCollections();
+          }}
+        />
+      )}
 
       {/* Deck Modal */}
       {deckModalOpen && (

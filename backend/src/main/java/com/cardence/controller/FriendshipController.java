@@ -87,13 +87,14 @@ public class FriendshipController {
     @GetMapping("/search-users")
     public ResponseEntity<?> searchUsers(
             @AuthenticationPrincipal UserDetails userDetails,
-            @RequestParam String query
+            @RequestParam String query,
+            @RequestParam(defaultValue = "20") int limit
     ) {
         if (userDetails == null) {
             return ResponseEntity.status(401).build();
         }
         try {
-            List<FriendResponse> results = friendshipService.searchUsers(userDetails.getUsername(), query);
+            List<FriendResponse> results = friendshipService.searchUsers(userDetails.getUsername(), query, limit);
             return ResponseEntity.ok(results);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));

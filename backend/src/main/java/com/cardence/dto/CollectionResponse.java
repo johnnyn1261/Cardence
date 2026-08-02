@@ -9,5 +9,10 @@ public record CollectionResponse(
     int deckCount,
     boolean isFavorite,
     Instant createdAt,
-    Instant updatedAt
+    Instant updatedAt,
+    String ownerUsername,
+    String ownerDisplayName,
+    boolean isOwner,
+    boolean isShared,
+    int collaboratorCount
 ) {}

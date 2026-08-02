@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../api/client';
 import cardenceLogo from '../assets/cardence.png';
 import FriendsModal from './FriendsModal';
@@ -22,6 +23,7 @@ const getInitials = (name) => {
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -31,6 +33,8 @@ export default function Navbar() {
   const [avatarError, setAvatarError] = useState(false);
   const [hasIncomingRequests, setHasIncomingRequests] = useState(false);
   const [incomingRequestsList, setIncomingRequestsList] = useState([]);
+  const [pendingShares, setPendingShares] = useState([]);
+  const [hasPendingShares, setHasPendingShares] = useState(false);
   const [dismissedNotifications, setDismissedNotifications] = useState(() => {
     try {
       const saved = localStorage.getItem(`dismissed-notifications-${user?.username}`);
@@ -48,17 +52,44 @@ export default function Navbar() {
   const dropdownRef = useRef(null);
   const searchRef = useRef(null);
 
-  // Sync dismissed notifications when user changes
+  const [activityNotifications, setActivityNotifications] = useState(() => {
+    try {
+      const saved = localStorage.getItem(`activity-notifications-${user?.username}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        const now = Date.now();
+        return parsed.filter(item => (now - item.timestamp) < 24 * 60 * 60 * 1000);
+      }
+      return [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Sync dismissed & activity notifications when user changes
   useEffect(() => {
     if (user) {
       try {
-        const saved = localStorage.getItem(`dismissed-notifications-${user.username}`);
-        setDismissedNotifications(saved ? JSON.parse(saved) : []);
+        const savedDismissed = localStorage.getItem(`dismissed-notifications-${user.username}`);
+        setDismissedNotifications(savedDismissed ? JSON.parse(savedDismissed) : []);
       } catch {
         setDismissedNotifications([]);
       }
+      try {
+        const savedActivity = localStorage.getItem(`activity-notifications-${user.username}`);
+        if (savedActivity) {
+          const parsed = JSON.parse(savedActivity);
+          const now = Date.now();
+          setActivityNotifications(parsed.filter(item => (now - item.timestamp) < 24 * 60 * 60 * 1000));
+        } else {
+          setActivityNotifications([]);
+        }
+      } catch {
+        setActivityNotifications([]);
+      }
     } else {
       setDismissedNotifications([]);
+      setActivityNotifications([]);
     }
   }, [user]);
 
@@ -66,17 +97,55 @@ export default function Navbar() {
     if (!user) return;
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch('/api/friends/pending', {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (res.ok) {
-        const data = await res.json();
+      const [friendsRes, sharesRes] = await Promise.all([
+        fetch('/api/friends/pending', { headers: { 'Authorization': `Bearer ${token}` } }),
+        fetch('/api/collection-shares/pending', { headers: { 'Authorization': `Bearer ${token}` } })
+      ]);
+
+      if (friendsRes.ok) {
+        const data = await friendsRes.json();
         const incoming = data.filter(p => p.status === 'PENDING_RECEIVED');
         setIncomingRequestsList(incoming);
         setHasIncomingRequests(incoming.length > 0);
       }
+
+      if (sharesRes.ok) {
+        const data = await sharesRes.json();
+        setPendingShares(data);
+        setHasPendingShares(data.length > 0);
+      }
     } catch (err) {
       console.error('Failed to fetch pending requests:', err);
+    }
+  };
+
+  const handleAcceptShare = async (shareId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`/api/collection-shares/${shareId}/accept`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Failed to accept share');
+      showToast('Collection share accepted!', 'success');
+      checkPendingRequests();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  const handleDeclineShare = async (shareId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`/api/collection-shares/${shareId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Failed to decline share');
+      showToast('Collection share declined', 'info');
+      checkPendingRequests();
+    } catch (err) {
+      showToast(err.message, 'error');
     }
   };
 
@@ -89,11 +158,127 @@ export default function Navbar() {
     }
   };
 
+  const handleDismissActivityGroup = (collectionId, e) => {
+    if (e) e.stopPropagation();
+    setActivityNotifications(prev => {
+      const updated = prev.filter(item => item.collectionId !== collectionId);
+      if (user) {
+        localStorage.setItem(`activity-notifications-${user.username}`, JSON.stringify(updated));
+      }
+      return updated;
+    });
+  };
+
   const activeNotifications = incomingRequestsList.filter(req => !dismissedNotifications.includes(req.friendshipId));
-  const hasActiveNotifications = activeNotifications.length > 0;
+  
+  // Group activity notifications by collectionId
+  const groupedActivityNotifications = Object.values(
+    activityNotifications.reduce((acc, item) => {
+      if (!acc[item.collectionId]) {
+        acc[item.collectionId] = {
+          collectionId: item.collectionId,
+          collectionName: item.collectionName,
+          items: []
+        };
+      }
+      acc[item.collectionId].items.push(item);
+      return acc;
+    }, {})
+  );
+
+  const hasActiveNotifications = activeNotifications.length > 0 || pendingShares.length > 0 || activityNotifications.length > 0;
 
   useEffect(() => {
     checkPendingRequests();
+  }, [user]);
+
+  // Real-time notification listener via Server-Sent Events (SSE)
+  useEffect(() => {
+    if (!user) return;
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    const eventSource = new EventSource(`/api/notifications/subscribe?token=${encodeURIComponent(token)}`);
+
+    eventSource.addEventListener('FRIEND_REQUEST_RECEIVED', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        checkPendingRequests();
+        showToast(`${data.displayName || data.username} sent you a friend request!`, 'info');
+      } catch (err) {
+        console.error('Error handling FRIEND_REQUEST_RECEIVED:', err);
+      }
+    });
+
+    eventSource.addEventListener('FRIEND_REQUEST_ACCEPTED', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        checkPendingRequests();
+        showToast(`${data.displayName || data.username} accepted your friend request!`, 'success');
+      } catch (err) {
+        console.error('Error handling FRIEND_REQUEST_ACCEPTED:', err);
+      }
+    });
+
+    eventSource.addEventListener('FRIEND_RELATION_REMOVED', () => {
+      checkPendingRequests();
+    });
+
+    eventSource.addEventListener('COLLECTION_SHARE_RECEIVED', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        checkPendingRequests();
+        showToast(`${data.sharedByDisplayName || data.sharedByUsername} shared a collection "${data.collectionName}" with you!`, 'info');
+      } catch (err) {
+        console.error('Error handling COLLECTION_SHARE_RECEIVED:', err);
+      }
+    });
+
+    eventSource.addEventListener('COLLECTION_SHARE_ACCEPTED', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        showToast(`${data.sharedWithDisplayName || data.sharedWithUsername} accepted your shared collection "${data.collectionName}"!`, 'success');
+        window.dispatchEvent(new CustomEvent('shared-collection-updated', { detail: data }));
+      } catch (err) {
+        console.error('Error handling COLLECTION_SHARE_ACCEPTED:', err);
+      }
+    });
+
+    eventSource.addEventListener('SHARED_COLLECTION_UPDATED', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        showToast(`${data.actorDisplayName} made changes to "${data.collectionName}": ${data.action}`, 'info');
+        window.dispatchEvent(new CustomEvent('shared-collection-updated', { detail: data }));
+
+        const newActivity = {
+          id: Date.now() + Math.random(),
+          collectionId: data.collectionId,
+          collectionName: data.collectionName,
+          action: data.action,
+          actorDisplayName: data.actorDisplayName,
+          timestamp: Date.now()
+        };
+
+        setActivityNotifications(prev => {
+          const now = Date.now();
+          const valid = [...prev.filter(item => (now - item.timestamp) < 24 * 60 * 60 * 1000), newActivity];
+          if (user) {
+            localStorage.setItem(`activity-notifications-${user.username}`, JSON.stringify(valid));
+          }
+          return valid;
+        });
+      } catch (err) {
+        console.error('Error handling SHARED_COLLECTION_UPDATED:', err);
+      }
+    });
+
+    eventSource.onerror = (err) => {
+      console.warn('SSE notification stream disconnected/error, retrying connection...', err);
+    };
+
+    return () => {
+      eventSource.close();
+    };
   }, [user]);
 
   useEffect(() => {
@@ -405,32 +590,102 @@ export default function Navbar() {
           <button className="notifications-drawer__close" onClick={() => setNotificationsDrawerOpen(false)}>×</button>
         </div>
         <div className="notifications-drawer__content">
-          {activeNotifications.length === 0 ? (
+          {activeNotifications.length === 0 && pendingShares.length === 0 && groupedActivityNotifications.length === 0 ? (
             <div className="notification-empty">No notifications!</div>
           ) : (
-            activeNotifications.map(notification => (
-              <div
-                key={notification.friendshipId}
-                className="notification-card"
-                onClick={() => {
-                  handleDismissNotification(notification.friendshipId);
-                  setNotificationsDrawerOpen(false);
-                  setFriendsModalOpen(true);
-                }}
-              >
-                <div className="notification-card__text">
-                  <strong>{notification.displayName}</strong> has sent you a friend request
+            <>
+              {pendingShares.map(share => (
+                <div key={share.shareId} className="notification-card" style={{ cursor: 'default' }}>
+                  <div className="notification-card__text" style={{ marginBottom: 'var(--space-2)' }}>
+                    <strong>{share.sharedByDisplayName || share.sharedByUsername}</strong> shared a collection <strong>"{share.collectionName}"</strong> with you
+                  </div>
+                  <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+                    <button
+                      type="button"
+                      className="btn-accent"
+                      style={{ padding: 'var(--space-1) var(--space-3)', fontSize: 'var(--font-xs)', backgroundColor: '#10b981' }}
+                      onClick={() => handleAcceptShare(share.shareId)}
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      style={{ padding: 'var(--space-1) var(--space-3)', fontSize: 'var(--font-xs)' }}
+                      onClick={() => handleDeclineShare(share.shareId)}
+                    >
+                      Decline
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  className="notification-card__close"
-                  onClick={(e) => handleDismissNotification(notification.friendshipId, e)}
-                  title="Dismiss notification"
+              ))}
+              
+              {groupedActivityNotifications.map(group => {
+                const count = group.items.length;
+                const latestItem = group.items[group.items.length - 1];
+                return (
+                  <div key={group.collectionId} className="notification-card" style={{ cursor: 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div className="notification-card__text" style={{ flex: 1, paddingRight: 'var(--space-2)' }}>
+                      {count === 1 ? (
+                        <>
+                          <strong>{latestItem.actorDisplayName}</strong> made changes to <strong>"{group.collectionName}"</strong>: {latestItem.action}
+                        </>
+                      ) : (
+                        <>
+                          <strong>{count} updates</strong> to <strong>"{group.collectionName}"</strong> (latest by {latestItem.actorDisplayName})
+                        </>
+                      )}
+                    </div>
+                    {count > 1 && (
+                      <span className="notification-card__badge" style={{
+                        backgroundColor: 'var(--accent-primary, #6cbbaf)',
+                        color: '#121212',
+                        fontSize: '11px',
+                        fontWeight: 'bold',
+                        borderRadius: '9999px',
+                        padding: '2px 7px',
+                        marginRight: 'var(--space-2)',
+                        flexShrink: 0
+                      }}>
+                        {count}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className="notification-card__close"
+                      onClick={(e) => handleDismissActivityGroup(group.collectionId, e)}
+                      title="Dismiss notification"
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })}
+
+              {activeNotifications.map(notification => (
+                <div
+                  key={notification.friendshipId}
+                  className="notification-card"
+                  onClick={() => {
+                    handleDismissNotification(notification.friendshipId);
+                    setNotificationsDrawerOpen(false);
+                    setFriendsModalOpen(true);
+                  }}
                 >
-                  ×
-                </button>
-              </div>
-            ))
+                  <div className="notification-card__text">
+                    <strong>{notification.displayName}</strong> has sent you a friend request
+                  </div>
+                  <button
+                    type="button"
+                    className="notification-card__close"
+                    onClick={(e) => handleDismissNotification(notification.friendshipId, e)}
+                    title="Dismiss notification"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </>
           )}
         </div>
       </div>

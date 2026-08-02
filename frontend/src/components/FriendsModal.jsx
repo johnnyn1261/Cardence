@@ -55,6 +55,50 @@ export default function FriendsModal({ onClose }) {
     }
   };
 
+  // Live debounced search effect
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      setSearchResults([]);
+      setSearched(false);
+      setSearching(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setSearching(true);
+
+    const timer = setTimeout(async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch(`/api/friends/search-users?query=${encodeURIComponent(searchQuery)}`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+          signal: controller.signal
+        });
+
+        if (!res.ok) {
+          throw new Error('Failed to search users');
+        }
+
+        const data = await res.json();
+        setSearchResults(data);
+        setSearched(true);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          showToast(err.message, 'error');
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setSearching(false);
+        }
+      }
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery]);
+
   const handleSendRequest = async (userId) => {
     try {
       const token = localStorage.getItem('token');
@@ -68,18 +112,21 @@ export default function FriendsModal({ onClose }) {
         throw new Error(errData.message || 'Failed to send friend request');
       }
 
+      const newRequestData = await res.json();
       showToast('Friend request sent!', 'success');
 
-      // Update local search results state
+      // Optimistic local state updates
+      setPending(prev => {
+        const exists = prev.some(p => p.friendshipId === newRequestData.friendshipId);
+        return exists ? prev : [...prev, newRequestData];
+      });
+
       setSearchResults(prev => prev.map(item => {
         if (item.userId === userId) {
-          return { ...item, status: 'PENDING_SENT' };
+          return { ...item, status: 'PENDING_SENT', friendshipId: newRequestData.friendshipId };
         }
         return item;
       }));
-
-      // Refresh data
-      fetchFriendsData();
     } catch (err) {
       showToast(err.message, 'error');
     }
@@ -97,9 +144,16 @@ export default function FriendsModal({ onClose }) {
         throw new Error('Failed to accept request');
       }
 
+      const acceptedData = await res.json();
       showToast('Friend request accepted!', 'success');
 
-      // Update local search results state if present
+      // Optimistic local state updates
+      setPending(prev => prev.filter(p => p.friendshipId !== friendshipId));
+      setFriends(prev => {
+        const exists = prev.some(f => f.friendshipId === friendshipId);
+        return exists ? prev : [...prev, acceptedData];
+      });
+
       if (userId) {
         setSearchResults(prev => prev.map(item => {
           if (item.userId === userId) {
@@ -108,8 +162,6 @@ export default function FriendsModal({ onClose }) {
           return item;
         }));
       }
-
-      fetchFriendsData();
     } catch (err) {
       showToast(err.message, 'error');
     }
@@ -129,7 +181,10 @@ export default function FriendsModal({ onClose }) {
 
       showToast(successMsg || 'Relationship updated', 'success');
 
-      // Update local search results state if present
+      // Optimistic local state updates
+      setFriends(prev => prev.filter(f => f.friendshipId !== friendshipId));
+      setPending(prev => prev.filter(p => p.friendshipId !== friendshipId));
+
       if (userId) {
         setSearchResults(prev => prev.map(item => {
           if (item.userId === userId) {
@@ -138,36 +193,8 @@ export default function FriendsModal({ onClose }) {
           return item;
         }));
       }
-
-      fetchFriendsData();
     } catch (err) {
       showToast(err.message, 'error');
-    }
-  };
-
-  const handleSearchSubmit = async (e) => {
-    e.preventDefault();
-    if (!searchQuery.trim()) return;
-
-    setSearching(true);
-    setSearched(false);
-    try {
-      const token = localStorage.getItem('token');
-      const res = await fetch(`/api/friends/search-users?query=${encodeURIComponent(searchQuery)}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-
-      if (!res.ok) {
-        throw new Error('Failed to search users');
-      }
-
-      const data = await res.json();
-      setSearchResults(data);
-      setSearched(true);
-    } catch (err) {
-      showToast(err.message, 'error');
-    } finally {
-      setSearching(false);
     }
   };
 
@@ -242,7 +269,7 @@ export default function FriendsModal({ onClose }) {
                             }}
                             title="Unfriend"
                           >
-                            🗑️ Unfriend
+                            Unfriend
                           </button>
                         </div>
                       </div>
@@ -306,17 +333,13 @@ export default function FriendsModal({ onClose }) {
               {/* Search Users Section */}
               <div className="friends-section" style={{ borderBottom: 'none', paddingBottom: 0 }}>
                 <div className="friends-section__title">Find Users</div>
-                <form onSubmit={handleSearchSubmit} className="friend-search-box">
+                <form onSubmit={(e) => e.preventDefault()} className="friend-search-box">
                   <div className="friend-search-container">
                     <input
                       type="text"
                       placeholder="Search by username..."
                       value={searchQuery}
-                      onChange={(e) => {
-                        setSearchQuery(e.target.value);
-                        setSearchResults([]);
-                        setSearched(false);
-                      }}
+                      onChange={(e) => setSearchQuery(e.target.value)}
                     />
                     {searchQuery && (
                       <button
@@ -332,9 +355,11 @@ export default function FriendsModal({ onClose }) {
                       </button>
                     )}
                   </div>
-                  <button type="submit" className="btn-save" style={{ margin: 0 }} disabled={searching}>
-                    {searching ? 'Searching...' : '🔍 Search'}
-                  </button>
+                  {searching && (
+                    <div style={{ display: 'flex', alignItems: 'center', padding: '0 var(--space-2)' }}>
+                      <span className="spinner" style={{ width: '16px', height: '16px' }} />
+                    </div>
+                  )}
                 </form>
 
                 {searchResults.length > 0 && (

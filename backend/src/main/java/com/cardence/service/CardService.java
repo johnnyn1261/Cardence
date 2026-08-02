@@ -7,6 +7,7 @@ import com.cardence.model.Card;
 import com.cardence.model.Deck;
 import com.cardence.model.User;
 import com.cardence.repository.CardRepository;
+import com.cardence.repository.CollectionShareRepository;
 import com.cardence.repository.DeckRepository;
 import com.cardence.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -25,13 +27,21 @@ public class CardService {
     private final DeckRepository deckRepository;
     private final UserRepository userRepository;
     private final AudioStorageService audioStorageService;
+    private final CollectionShareRepository collectionShareRepository;
+    private final NotificationService notificationService;
+    private final CollectionService collectionService;
 
     public CardService(CardRepository cardRepository, DeckRepository deckRepository,
-                       UserRepository userRepository, AudioStorageService audioStorageService) {
+                       UserRepository userRepository, AudioStorageService audioStorageService,
+                       CollectionShareRepository collectionShareRepository, NotificationService notificationService,
+                       CollectionService collectionService) {
         this.cardRepository = cardRepository;
         this.deckRepository = deckRepository;
         this.userRepository = userRepository;
         this.audioStorageService = audioStorageService;
+        this.collectionShareRepository = collectionShareRepository;
+        this.notificationService = notificationService;
+        this.collectionService = collectionService;
     }
 
     public List<CardResponse> getDeckCards(String username, Long deckId) {
@@ -51,6 +61,9 @@ public class CardService {
         }
 
         Card savedCard = cardRepository.save(card);
+        
+        notifyCollectionCollaborators(username, deck, "A new card was added");
+
         return mapToResponse(savedCard);
     }
 
@@ -58,20 +71,18 @@ public class CardService {
         Card card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new IllegalArgumentException("Card not found"));
         
-        verifyDeckAccess(username, card.getDeck().getId());
+        Deck deck = verifyDeckAccess(username, card.getDeck().getId());
 
         card.setFrontText(request.frontText());
         card.setBackText(request.backText());
         card.setPosition(request.position());
         card.setUpdatedAt(Instant.now());
 
-        // If a new audio key is set, clean up the old one from MinIO
         if (request.audioKey() != null && !request.audioKey().equals(card.getAudioKey())) {
             if (card.getAudioKey() != null) {
                 try {
                     audioStorageService.deleteObject(card.getAudioKey());
                 } catch (Exception e) {
-                    // Log error and continue
                     System.err.println("Failed to delete orphaned audio: " + e.getMessage());
                 }
             }
@@ -79,6 +90,9 @@ public class CardService {
         }
 
         Card updatedCard = cardRepository.save(card);
+
+        notifyCollectionCollaborators(username, deck, "A card was updated");
+
         return mapToResponse(updatedCard);
     }
 
@@ -86,9 +100,8 @@ public class CardService {
         Card card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new IllegalArgumentException("Card not found"));
         
-        verifyDeckAccess(username, card.getDeck().getId());
+        Deck deck = verifyDeckAccess(username, card.getDeck().getId());
 
-        // Delete audio from MinIO
         if (card.getAudioKey() != null) {
             try {
                 audioStorageService.deleteObject(card.getAudioKey());
@@ -98,18 +111,15 @@ public class CardService {
         }
 
         cardRepository.delete(card);
+
+        notifyCollectionCollaborators(username, deck, "A card was deleted");
     }
 
     public PresignedUrlResponse generateAudioUploadUrl(String username, Long deckId) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         
-        // Ensure user owns the deck
-        Deck deck = deckRepository.findById(deckId)
-                .orElseThrow(() -> new IllegalArgumentException("Deck not found"));
-        if (!deck.getOwner().getId().equals(user.getId())) {
-            throw new IllegalStateException("You do not own this deck");
-        }
+        Deck deck = verifyDeckAccess(username, deckId);
 
         String uuid = UUID.randomUUID().toString();
         String objectKey = String.format("user_%d/deck_%d/%s.webm", user.getId(), deckId, uuid);
@@ -126,10 +136,28 @@ public class CardService {
         Deck deck = deckRepository.findById(deckId)
                 .orElseThrow(() -> new IllegalArgumentException("Deck not found"));
 
-        if (!deck.getOwner().getId().equals(user.getId())) {
-            throw new IllegalStateException("You do not own this deck");
+        boolean isOwner = deck.getOwner().getId().equals(user.getId());
+        boolean hasCollectionAccess = deck.getCollection() != null && 
+                collectionShareRepository.existsByCollectionAndSharedWithAndStatus(deck.getCollection(), user, "ACCEPTED");
+
+        if (!isOwner && !hasCollectionAccess) {
+            throw new IllegalStateException("You do not own this deck and it is not in a shared collection you can access");
         }
         return deck;
+    }
+
+    private void notifyCollectionCollaborators(String username, Deck deck, String action) {
+        if (deck.getCollection() != null) {
+            User user = userRepository.findByUsername(username)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            collectionService.notifyCollaborators(deck.getCollection(), user, "SHARED_COLLECTION_UPDATED", Map.of(
+                    "collectionId", deck.getCollection().getId(),
+                    "collectionName", deck.getCollection().getName(),
+                    "action", action,
+                    "deckTitle", deck.getTitle(),
+                    "actorDisplayName", user.getDisplayName()
+            ));
+        }
     }
 
     private CardResponse mapToResponse(Card card) {
