@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useToast } from '../context/ToastContext';
+import ConfirmModal, { useConfirmDialog } from './ConfirmModal';
+import { isUrl } from '../utils/formatters';
 
 export default function FriendsModal({ onClose }) {
   const { showToast } = useToast();
@@ -13,15 +15,7 @@ export default function FriendsModal({ onClose }) {
   const [searching, setSearching] = useState(false);
   const [searched, setSearched] = useState(false);
 
-  const [confirmDialog, setConfirmDialog] = useState(null);
-  const showConfirm = (message, confirmText = 'Unfriend') => new Promise((resolve) => {
-    setConfirmDialog({
-      message,
-      confirmText,
-      onConfirm: () => { setConfirmDialog(null); resolve(true); },
-      onCancel: () => { setConfirmDialog(null); resolve(false); },
-    });
-  });
+  const [confirmDialog, showConfirm] = useConfirmDialog();
 
   useEffect(() => {
     fetchFriendsData();
@@ -198,10 +192,7 @@ export default function FriendsModal({ onClose }) {
     }
   };
 
-  const isUrl = (str) => {
-    if (!str) return false;
-    return str.startsWith('http://') || str.startsWith('https://') || str.startsWith('/');
-  };
+
 
   const renderAvatar = (userItem) => {
     const avatarVal = userItem.avatar;
@@ -427,23 +418,7 @@ export default function FriendsModal({ onClose }) {
         </div>
       </div>
 
-      {/* Custom Confirm Dialog */}
-      {confirmDialog && (
-        <div className="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title" onClick={confirmDialog.onCancel}>
-          <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
-            <div className="confirm-dialog__header">
-              <h3 className="confirm-dialog__title" id="confirm-title">Are you sure?</h3>
-              <p className="confirm-dialog__message">{confirmDialog.message}</p>
-            </div>
-            <div className="confirm-dialog__actions">
-              <button className="confirm-dialog__cancel" type="button" onClick={confirmDialog.onCancel}>Cancel</button>
-              <button className="confirm-dialog__confirm" type="button" onClick={confirmDialog.onConfirm}>
-                {confirmDialog.confirmText}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal dialog={confirmDialog} />
     </div>
   );
 }

@@ -29,9 +29,7 @@ public class CardController {
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long deckId
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             List<CardResponse> cards = cardService.getDeckCards(userDetails.getUsername(), deckId);
             return ResponseEntity.ok(cards);
@@ -46,9 +44,7 @@ public class CardController {
             @PathVariable Long deckId,
             @Valid @RequestBody CardRequest request
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             CardResponse response = cardService.createCard(userDetails.getUsername(), deckId, request);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -63,9 +59,7 @@ public class CardController {
             @PathVariable Long cardId,
             @Valid @RequestBody CardRequest request
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             CardResponse response = cardService.updateCard(userDetails.getUsername(), cardId, request);
             return ResponseEntity.ok(response);
@@ -79,9 +73,7 @@ public class CardController {
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long cardId
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             cardService.deleteCard(userDetails.getUsername(), cardId);
             return ResponseEntity.ok().build();
@@ -95,9 +87,7 @@ public class CardController {
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long deckId
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             PresignedUrlResponse response = cardService.generateAudioUploadUrl(userDetails.getUsername(), deckId);
             return ResponseEntity.ok(response);

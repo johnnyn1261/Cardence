@@ -5,17 +5,8 @@ import { apiFetch } from '../api/client';
 import Navbar from '../components/Navbar';
 import ShareCollectionModal from '../components/ShareCollectionModal';
 import Footer from '../components/Footer';
-
-const slugify = (text) => {
-  if (!text) return '';
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')       // Replace spaces with -
-    .replace(/[^\w\-]+/g, '')   // Remove all non-word chars
-    .replace(/\-\-+/g, '-');    // Replace multiple - with single -
-};
+import ConfirmModal, { useConfirmDialog } from '../components/ConfirmModal';
+import { slugify } from '../utils/formatters';
 
 export default function CollectionDetailPage() {
   const { collectionId: urlCollectionId } = useParams();
@@ -46,14 +37,7 @@ export default function CollectionDetailPage() {
   const [loading, setLoading] = useState(false);
 
   // Confirm dialog state
-  const [confirmDialog, setConfirmDialog] = useState(null);
-  const showConfirm = (message) => new Promise((resolve) => {
-    setConfirmDialog({
-      message,
-      onConfirm: () => { setConfirmDialog(null); resolve(true); },
-      onCancel: () => { setConfirmDialog(null); resolve(false); },
-    });
-  });
+  const [confirmDialog, showConfirm] = useConfirmDialog();
 
   const fetchCollections = async () => {
     try {
@@ -62,7 +46,7 @@ export default function CollectionDetailPage() {
       const found = data.find(c => c.id === collectionId);
       if (found) setActiveCollection(found);
     } catch (err) {
-      console.error('Failed to fetch collections:', err);
+      // console.error('Failed to fetch collections:', err);
     }
   };
 
@@ -77,7 +61,7 @@ export default function CollectionDetailPage() {
       });
       setCollectionDecks(sorted);
     } catch (err) {
-      console.error('Failed to fetch collection decks:', err);
+      // console.error('Failed to fetch collection decks:', err);
     } finally {
       setLoadingCollectionDecks(false);
     }
@@ -509,20 +493,7 @@ export default function CollectionDetailPage() {
       )}
 
       {/* Custom Confirm Dialog */}
-      {confirmDialog && (
-        <div className="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-          <div className="confirm-dialog">
-            <div className="confirm-dialog__header">
-              <h3 className="confirm-dialog__title" id="confirm-title">Are you sure?</h3>
-              <p className="confirm-dialog__message">{confirmDialog.message}</p>
-            </div>
-            <div className="confirm-dialog__actions">
-              <button className="confirm-dialog__cancel" onClick={confirmDialog.onCancel}>Cancel</button>
-              <button className="confirm-dialog__confirm" onClick={confirmDialog.onConfirm}>Delete</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal dialog={confirmDialog} />
       <Footer />
     </div>
   );

@@ -83,8 +83,10 @@ public class DeckService {
             collectionService.notifyCollaborators(savedDeck.getCollection(), user, "SHARED_COLLECTION_UPDATED", Map.of(
                     "collectionId", savedDeck.getCollection().getId(),
                     "collectionName", savedDeck.getCollection().getName(),
-                    "action", "added deck \"" + savedDeck.getTitle() + "\" to collection \"" + savedDeck.getCollection().getName() + "\"",
+                    "deckId", savedDeck.getId(),
                     "deckTitle", savedDeck.getTitle(),
+                    "action", "added deck \"" + savedDeck.getTitle() + "\" to collection \"" + savedDeck.getCollection().getName() + "\"",
+                    "targetType", "DECK",
                     "actorDisplayName", user.getDisplayName() != null ? user.getDisplayName() : user.getUsername()
             ));
         }
@@ -127,8 +129,10 @@ public class DeckService {
             collectionService.notifyCollaborators(savedDeck.getCollection(), user, "SHARED_COLLECTION_UPDATED", Map.of(
                     "collectionId", savedDeck.getCollection().getId(),
                     "collectionName", savedDeck.getCollection().getName(),
-                    "action", "updated deck \"" + savedDeck.getTitle() + "\" in collection \"" + savedDeck.getCollection().getName() + "\"",
+                    "deckId", savedDeck.getId(),
                     "deckTitle", savedDeck.getTitle(),
+                    "action", "updated deck \"" + savedDeck.getTitle() + "\" in collection \"" + savedDeck.getCollection().getName() + "\"",
+                    "targetType", "DECK",
                     "actorDisplayName", user.getDisplayName() != null ? user.getDisplayName() : user.getUsername()
             ));
         }
@@ -152,6 +156,7 @@ public class DeckService {
 
         Collection deckCollection = deck.getCollection();
         String deckTitle = deck.getTitle();
+        Long deckIdValue = deck.getId();
         
         deckRepository.delete(deck);
 
@@ -159,8 +164,10 @@ public class DeckService {
             collectionService.notifyCollaborators(deckCollection, user, "SHARED_COLLECTION_UPDATED", Map.of(
                     "collectionId", deckCollection.getId(),
                     "collectionName", deckCollection.getName(),
-                    "action", "deleted deck \"" + deckTitle + "\" from collection \"" + deckCollection.getName() + "\"",
+                    "deckId", deckIdValue,
                     "deckTitle", deckTitle,
+                    "action", "deleted deck \"" + deckTitle + "\" from collection \"" + deckCollection.getName() + "\"",
+                    "targetType", "DECK",
                     "actorDisplayName", user.getDisplayName() != null ? user.getDisplayName() : user.getUsername()
             ));
         }

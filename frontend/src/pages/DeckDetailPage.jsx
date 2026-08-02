@@ -1,26 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../api/client';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-
-const slugify = (text) => {
-  if (!text) return '';
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')       // Replace spaces with -
-    .replace(/[^\w\-]+/g, '')   // Remove all non-word chars
-    .replace(/\-\-+/g, '-');    // Replace multiple - with single -
-};
-
-const formatDuration = (seconds) => {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-};
+import ConfirmModal, { useConfirmDialog } from '../components/ConfirmModal';
+import { slugify, formatDuration } from '../utils/formatters';
 
 export default function DeckDetailPage() {
   const { deckId: urlDeckId } = useParams();
@@ -101,14 +86,7 @@ export default function DeckDetailPage() {
   const [loading, setLoading] = useState(false);
 
   // Confirm dialog state
-  const [confirmDialog, setConfirmDialog] = useState(null);
-  const showConfirm = (message) => new Promise((resolve) => {
-    setConfirmDialog({
-      message,
-      onConfirm: () => { setConfirmDialog(null); resolve(true); },
-      onCancel: () => { setConfirmDialog(null); resolve(false); },
-    });
-  });
+  const [confirmDialog, showConfirm] = useConfirmDialog();
 
   // Fetch Deck & Cards
   const fetchDeckMetadata = async () => {
@@ -116,7 +94,7 @@ export default function DeckDetailPage() {
       const data = await apiFetch(`/decks/${deckId}`);
       setActiveDeck(data);
     } catch (err) {
-      console.error('Failed to fetch deck metadata:', err);
+      // console.error('Failed to fetch deck metadata:', err);
     }
   };
 
@@ -128,7 +106,7 @@ export default function DeckDetailPage() {
       setCards(sorted);
       setActiveSort('modified');
     } catch (err) {
-      console.error('Failed to fetch cards:', err);
+      // console.error('Failed to fetch cards:', err);
     } finally {
       setLoadingCards(false);
     }
@@ -248,7 +226,7 @@ export default function DeckDetailPage() {
       });
       await Promise.all(promises);
     } catch (err) {
-      console.error('Failed to save reordered cards:', err);
+      // console.error('Failed to save reordered cards:', err);
       showToast('Failed to save card positions: ' + err.message);
       // Re-fetch card order on error
       fetchCards();
@@ -498,7 +476,7 @@ export default function DeckDetailPage() {
       }, 1000);
 
     } catch (err) {
-      console.error('Failed to start recording:', err);
+      // console.error('Failed to start recording:', err);
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
         showToast('Microphone permission denied. Please allow microphone access in your browser settings and try again.');
       } else {
@@ -652,7 +630,7 @@ export default function DeckDetailPage() {
     setPlayingAudioId(cardId);
 
     audio.play().catch(err => {
-      console.error('Failed to play audio:', err);
+      // console.error('Failed to play audio:', err);
       setPlayingAudioId(null);
       setAudioInstance(null);
     });
@@ -663,10 +641,12 @@ export default function DeckDetailPage() {
     };
   };
 
-  const filteredDeckCards = cards.filter(card =>
+  const sortedCards = useMemo(() => getSortedCards(cards, activeSort), [cards, activeSort]);
+
+  const filteredDeckCards = useMemo(() => cards.filter(card =>
     (card.frontText || '').toLowerCase().includes(deckFilterQuery.toLowerCase()) ||
     (card.backText || '').toLowerCase().includes(deckFilterQuery.toLowerCase())
-  );
+  ), [cards, deckFilterQuery]);
 
   return (
     <div className="dashboard">
@@ -1118,20 +1098,7 @@ export default function DeckDetailPage() {
       )}
 
       {/* Custom Confirm Dialog */}
-      {confirmDialog && (
-        <div className="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-          <div className="confirm-dialog">
-            <div className="confirm-dialog__header">
-              <h3 className="confirm-dialog__title" id="confirm-title">Are you sure?</h3>
-              <p className="confirm-dialog__message">{confirmDialog.message}</p>
-            </div>
-            <div className="confirm-dialog__actions">
-              <button className="confirm-dialog__cancel" onClick={confirmDialog.onCancel}>Cancel</button>
-              <button className="confirm-dialog__confirm" onClick={confirmDialog.onConfirm}>Delete</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal dialog={confirmDialog} />
       <Footer />
     </div>
   );

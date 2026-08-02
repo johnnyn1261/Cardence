@@ -26,9 +26,7 @@ public class CollectionController {
 
     @GetMapping
     public ResponseEntity<List<CollectionResponse>> getUserCollections(@AuthenticationPrincipal UserDetails userDetails) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         return ResponseEntity.ok(collectionService.getUserCollections(userDetails.getUsername()));
     }
 
@@ -37,9 +35,7 @@ public class CollectionController {
             @AuthenticationPrincipal UserDetails userDetails,
             @Valid @RequestBody CollectionRequest request
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             CollectionResponse response = collectionService.createCollection(userDetails.getUsername(), request);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -54,9 +50,7 @@ public class CollectionController {
             @PathVariable Long collectionId,
             @Valid @RequestBody CollectionRequest request
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             CollectionResponse response = collectionService.updateCollection(userDetails.getUsername(), collectionId, request);
             return ResponseEntity.ok(response);
@@ -70,9 +64,7 @@ public class CollectionController {
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long collectionId
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             collectionService.deleteCollection(userDetails.getUsername(), collectionId);
             return ResponseEntity.ok().build();
@@ -86,9 +78,7 @@ public class CollectionController {
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long collectionId
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             List<DeckResponse> response = collectionService.getDecksInCollection(userDetails.getUsername(), collectionId);
             return ResponseEntity.ok(response);
@@ -102,9 +92,7 @@ public class CollectionController {
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long collectionId
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             CollectionResponse response = collectionService.toggleFavorite(userDetails.getUsername(), collectionId);
             return ResponseEntity.ok(response);

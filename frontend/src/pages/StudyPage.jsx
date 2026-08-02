@@ -7,11 +7,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ConcentrationGame from '../components/ConcentrationGame';
 import AsteroidDefenderGame from '../components/AsteroidDefenderGame';
-
-const getTodayDateString = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+import { getTodayDateString } from '../utils/formatters';
 
 export default function StudyPage() {
   const { deckId: urlDeckId } = useParams();
@@ -63,7 +59,7 @@ export default function StudyPage() {
     if (!isNaN(deckId)) {
       apiFetch(`/decks/${deckId}`)
         .then(deck => setActiveDeck(deck))
-        .catch(err => console.error('Failed to fetch deck details:', err));
+        .catch(err => { /* Failed to fetch deck details */ });
 
       apiFetch(`/decks/${deckId}/cards`)
         .then(data => {
@@ -71,7 +67,7 @@ export default function StudyPage() {
           const sorted = [...data].sort((a, b) => a.position - b.position);
           setCards(sorted);
         })
-        .catch(err => console.error('Failed to fetch cards for study:', err));
+        .catch(err => { /* Failed to fetch cards for study */ });
     }
 
     return () => {
@@ -87,7 +83,7 @@ export default function StudyPage() {
       apiFetch('/study/log', {
         method: 'POST',
         body: JSON.stringify({ cardId: cards[currentCardIndex].id })
-      }).catch(err => console.error('Failed to log card practice:', err));
+      }).catch(err => { /* Failed to log card practice */ });
     }
   }, [currentCardIndex, cards]);
 
@@ -199,7 +195,7 @@ export default function StudyPage() {
             body: JSON.stringify({ durationSeconds: elapsedSeconds })
           });
         } catch (err) {
-          console.error("Failed to log study session heartbeat:", err);
+          // Failed to log study session heartbeat
         }
       }
     }, 15000);
@@ -213,7 +209,7 @@ export default function StudyPage() {
           apiFetch('/study/session', {
             method: 'POST',
             body: JSON.stringify({ durationSeconds: elapsedSeconds })
-          }).catch(err => console.error("Failed to log visibility change study duration:", err));
+          }).catch(err => { /* Failed to log visibility change study duration */ });
         }
       } else {
         lastPingTime = Date.now();
@@ -231,7 +227,7 @@ export default function StudyPage() {
         apiFetch('/study/session', {
           method: 'POST',
           body: JSON.stringify({ durationSeconds: elapsedSeconds })
-        }).catch(err => console.error("Failed to log final study session duration:", err));
+        }).catch(err => { /* Failed to log final study session duration */ });
       }
     };
   }, []);
@@ -258,7 +254,7 @@ export default function StudyPage() {
     setPlayingAudioId(cardId);
 
     audio.play().catch(err => {
-      console.error('Failed to play audio:', err);
+      // Failed to play audio
       setPlayingAudioId(null);
       setAudioInstance(null);
     });

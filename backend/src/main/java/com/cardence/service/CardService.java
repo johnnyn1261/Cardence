@@ -10,6 +10,8 @@ import com.cardence.repository.CardRepository;
 import com.cardence.repository.CollectionShareRepository;
 import com.cardence.repository.DeckRepository;
 import com.cardence.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +24,8 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 public class CardService {
+
+    private static final Logger log = LoggerFactory.getLogger(CardService.class);
 
     private final CardRepository cardRepository;
     private final DeckRepository deckRepository;
@@ -62,7 +66,7 @@ public class CardService {
 
         Card savedCard = cardRepository.save(card);
         
-        notifyCollectionCollaborators(username, deck, "added a card to deck \"" + deck.getTitle() + "\" in collection \"" + deck.getCollection().getName() + "\"");
+        notifyCollectionCollaborators(username, deck, "added card \"" + savedCard.getFrontText() + "\" to deck \"" + deck.getTitle() + "\"", savedCard.getFrontText());
 
         return mapToResponse(savedCard);
     }
@@ -83,7 +87,7 @@ public class CardService {
                 try {
                     audioStorageService.deleteObject(card.getAudioKey());
                 } catch (Exception e) {
-                    System.err.println("Failed to delete orphaned audio: " + e.getMessage());
+                    log.error("Failed to delete orphaned audio: " + e.getMessage(), e);
                 }
             }
             card.setAudioKey(request.audioKey().trim().isEmpty() ? null : request.audioKey());
@@ -91,7 +95,7 @@ public class CardService {
 
         Card updatedCard = cardRepository.save(card);
 
-        notifyCollectionCollaborators(username, deck, "edited a card in deck \"" + deck.getTitle() + "\" in collection \"" + deck.getCollection().getName() + "\"");
+        notifyCollectionCollaborators(username, deck, "updated card \"" + updatedCard.getFrontText() + "\" in deck \"" + deck.getTitle() + "\"", updatedCard.getFrontText());
 
         return mapToResponse(updatedCard);
     }
@@ -106,13 +110,13 @@ public class CardService {
             try {
                 audioStorageService.deleteObject(card.getAudioKey());
             } catch (Exception e) {
-                System.err.println("Failed to delete audio on card removal: " + e.getMessage());
+                log.error("Failed to delete audio on card removal: " + e.getMessage(), e);
             }
         }
 
         cardRepository.delete(card);
 
-        notifyCollectionCollaborators(username, deck, "deleted a card from deck \"" + deck.getTitle() + "\" in collection \"" + deck.getCollection().getName() + "\"");
+        notifyCollectionCollaborators(username, deck, "deleted card \"" + card.getFrontText() + "\" from deck \"" + deck.getTitle() + "\"", card.getFrontText());
     }
 
     public PresignedUrlResponse generateAudioUploadUrl(String username, Long deckId) {
@@ -146,16 +150,19 @@ public class CardService {
         return deck;
     }
 
-    private void notifyCollectionCollaborators(String username, Deck deck, String action) {
+    private void notifyCollectionCollaborators(String username, Deck deck, String action, String cardFront) {
         if (deck.getCollection() != null) {
             User user = userRepository.findByUsername(username)
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
             collectionService.notifyCollaborators(deck.getCollection(), user, "SHARED_COLLECTION_UPDATED", Map.of(
                     "collectionId", deck.getCollection().getId(),
                     "collectionName", deck.getCollection().getName(),
-                    "action", action,
+                    "deckId", deck.getId(),
                     "deckTitle", deck.getTitle(),
-                    "actorDisplayName", user.getDisplayName()
+                    "cardFront", cardFront != null ? cardFront : "",
+                    "action", action,
+                    "targetType", "CARD",
+                    "actorDisplayName", user.getDisplayName() != null ? user.getDisplayName() : user.getUsername()
             ));
         }
     }

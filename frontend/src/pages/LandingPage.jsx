@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Footer from '../components/Footer';
@@ -11,6 +11,12 @@ export default function LandingPage() {
 
   const [activeTab, setActiveTab] = useState('games');
   const [openFaq, setOpenFaq] = useState(null);
+
+  // Home screen ALWAYS uses default dark mode & default color accent
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.setAttribute('data-color', 'teal-navy');
+  }, []);
 
   const toggleFaq = (index) => {
     setOpenFaq(openFaq === index ? null : index);

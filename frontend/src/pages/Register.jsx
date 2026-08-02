@@ -25,7 +25,7 @@ export default function Register() {
           setGoogleClientId(data.googleClientId);
         }
       })
-      .catch(err => console.error('Failed to load Google auth configuration:', err));
+      .catch(() => {});
   }, []);
 
   const handleGoogleCredentialResponse = async (response) => {

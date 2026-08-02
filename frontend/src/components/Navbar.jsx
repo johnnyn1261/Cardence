@@ -1,21 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../api/client';
 import cardenceLogo from '../assets/cardence.png';
 import FriendsModal from './FriendsModal';
-
-const slugify = (text) => {
-  if (!text) return '';
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')       // Replace spaces with -
-    .replace(/[^\w\-]+/g, '')   // Remove all non-word chars
-    .replace(/\-\-+/g, '-');    // Replace multiple - with single -
-};
+import { slugify } from '../utils/formatters';
 
 const getInitials = (name) => {
   return (name || 'U').charAt(0).toUpperCase();
@@ -115,7 +105,7 @@ export default function Navbar() {
         setHasPendingShares(data.length > 0);
       }
     } catch (err) {
-      console.error('Failed to fetch pending requests:', err);
+      // Failed to fetch pending requests
     }
   };
 
@@ -169,6 +159,29 @@ export default function Navbar() {
     });
   };
 
+  const timeAgo = (timestamp) => {
+    if (!timestamp) return 'just now';
+    const seconds = Math.floor((Date.now() - timestamp) / 1000);
+    if (seconds < 45) return 'just now';
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    return `${days}d ago`;
+  };
+
+  const handleActivityNotificationClick = (item) => {
+    handleDismissActivityItem(item.id);
+    setNotificationsDrawerOpen(false);
+
+    if (item.targetType === 'CARD' && item.deckId) {
+      navigate(`/decks/${item.deckId}`);
+    } else if (item.collectionId) {
+      navigate(`/collections/${item.collectionId}`);
+    }
+  };
+
   const activeNotifications = incomingRequestsList.filter(req => !dismissedNotifications.includes(req.friendshipId));
   const hasActiveNotifications = activeNotifications.length > 0 || pendingShares.length > 0 || activityNotifications.length > 0;
 
@@ -190,7 +203,7 @@ export default function Navbar() {
         checkPendingRequests();
         showToast(`${data.displayName || data.username} sent you a friend request!`, 'info');
       } catch (err) {
-        console.error('Error handling FRIEND_REQUEST_RECEIVED:', err);
+        // Error handling FRIEND_REQUEST_RECEIVED
       }
     });
 
@@ -200,7 +213,7 @@ export default function Navbar() {
         checkPendingRequests();
         showToast(`${data.displayName || data.username} accepted your friend request!`, 'success');
       } catch (err) {
-        console.error('Error handling FRIEND_REQUEST_ACCEPTED:', err);
+        // Error handling FRIEND_REQUEST_ACCEPTED
       }
     });
 
@@ -214,7 +227,7 @@ export default function Navbar() {
         checkPendingRequests();
         showToast(`${data.sharedByDisplayName || data.sharedByUsername} shared a collection "${data.collectionName}" with you!`, 'info');
       } catch (err) {
-        console.error('Error handling COLLECTION_SHARE_RECEIVED:', err);
+        // Error handling COLLECTION_SHARE_RECEIVED
       }
     });
 
@@ -224,7 +237,7 @@ export default function Navbar() {
         showToast(`${data.sharedWithDisplayName || data.sharedWithUsername} accepted your shared collection "${data.collectionName}"!`, 'success');
         window.dispatchEvent(new CustomEvent('shared-collection-updated', { detail: data }));
       } catch (err) {
-        console.error('Error handling COLLECTION_SHARE_ACCEPTED:', err);
+        // Error handling COLLECTION_SHARE_ACCEPTED
       }
     });
 
@@ -238,6 +251,10 @@ export default function Navbar() {
           id: Date.now() + Math.random(),
           collectionId: data.collectionId,
           collectionName: data.collectionName,
+          deckId: data.deckId,
+          deckTitle: data.deckTitle,
+          cardFront: data.cardFront,
+          targetType: data.targetType,
           action: data.action,
           actorDisplayName: data.actorDisplayName,
           timestamp: Date.now()
@@ -252,12 +269,12 @@ export default function Navbar() {
           return valid;
         });
       } catch (err) {
-        console.error('Error handling SHARED_COLLECTION_UPDATED:', err);
+        // Error handling SHARED_COLLECTION_UPDATED
       }
     });
 
     eventSource.onerror = (err) => {
-      console.warn('SSE notification stream disconnected/error, retrying connection...', err);
+      // SSE notification stream disconnected/error, retrying connection...
     };
 
     return () => {
@@ -286,11 +303,11 @@ export default function Navbar() {
     if (user) {
       apiFetch('/collections')
         .then(data => setCollections(data))
-        .catch(err => console.error('Failed to fetch collections for search:', err));
+        .catch(err => { /* Failed to fetch collections */ });
 
       apiFetch('/decks')
         .then(data => setDecks(data))
-        .catch(err => console.error('Failed to fetch decks for search:', err));
+        .catch(err => { /* Failed to fetch decks */ });
     }
   }, [user, location.pathname]); // refetch when user or path changes to keep search data updated
 
@@ -310,7 +327,7 @@ export default function Navbar() {
           const results = await Promise.all(promises);
           setGlobalCards(results.flat());
         } catch (err) {
-          console.error("Error pre-loading cards for search:", err);
+          // Error pre-loading cards for search
         }
       };
       fetchAllCards();
@@ -369,19 +386,25 @@ export default function Navbar() {
   };
 
   // Search Filtering
-  const filteredCollections = searchQuery.trim() === '' ? [] : collections.filter(c =>
-    c.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredCollections = useMemo(() => {
+    return searchQuery.trim() === '' ? [] : collections.filter(c =>
+      c.name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery, collections]);
 
-  const filteredDecks = searchQuery.trim() === '' ? [] : decks.filter(d =>
-    d.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (d.description && d.description.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+  const filteredDecks = useMemo(() => {
+    return searchQuery.trim() === '' ? [] : decks.filter(d =>
+      d.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (d.description && d.description.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+  }, [searchQuery, decks]);
 
-  const filteredCards = searchQuery.trim() === '' ? [] : globalCards.filter(c =>
-    c.frontText.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.backText.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredCards = useMemo(() => {
+    return searchQuery.trim() === '' ? [] : globalCards.filter(c =>
+      c.frontText.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.backText.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery, globalCards]);
 
   const hasSearchResults = filteredCollections.length > 0 || filteredDecks.length > 0 || filteredCards.length > 0;
 
@@ -605,18 +628,30 @@ export default function Navbar() {
               ))}
               
               {activityNotifications.map(item => (
-                <div key={item.id} className="notification-card" style={{ cursor: 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div className="notification-card__text" style={{ flex: 1, paddingRight: 'var(--space-2)' }}>
-                    <strong>{item.actorDisplayName}</strong> {item.action}
+                <div
+                  key={item.id}
+                  className="notification-card"
+                  onClick={() => handleActivityNotificationClick(item)}
+                  style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '4px' }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', width: '100%' }}>
+                    <div className="notification-card__text" style={{ flex: 1, paddingRight: 'var(--space-2)' }}>
+                      <strong>{item.actorDisplayName}</strong> {item.action}
+                    </div>
+                    <button
+                      type="button"
+                      className="notification-card__close"
+                      onClick={(e) => handleDismissActivityItem(item.id, e)}
+                      title="Dismiss notification"
+                    >
+                      ×
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="notification-card__close"
-                    onClick={(e) => handleDismissActivityItem(item.id, e)}
-                    title="Dismiss notification"
-                  >
-                    ×
-                  </button>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>⏱️ {timeAgo(item.timestamp)}</span>
+                    <span>&bull;</span>
+                    <span style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>Click to view &rarr;</span>
+                  </div>
                 </div>
               ))}
 

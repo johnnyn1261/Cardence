@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import '../styles/auth.css';
@@ -20,10 +20,11 @@ export default function Login() {
           setGoogleClientId(data.googleClientId);
         }
       })
-      .catch(err => console.error('Failed to load Google auth configuration:', err));
+      .catch(() => {});
   }, []);
 
-  const handleGoogleCredentialResponse = async (response) => {
+  const callbackRef = useRef();
+  callbackRef.current = async (response) => {
     setError('');
     setLoading(true);
     try {
@@ -36,18 +37,22 @@ export default function Login() {
     }
   };
 
+  const initializedRef = useRef(false);
+
   useEffect(() => {
-    if (!googleClientId) return;
+    if (!googleClientId || initializedRef.current) return;
 
     const initializeGoogleSignIn = () => {
-      if (window.google) {
+      const btnElem = document.getElementById('google-signin-btn');
+      if (window.google && btnElem && !initializedRef.current) {
+        initializedRef.current = true;
         window.google.accounts.id.initialize({
           client_id: googleClientId,
-          callback: handleGoogleCredentialResponse,
+          callback: (res) => callbackRef.current(res),
         });
         window.google.accounts.id.renderButton(
-          document.getElementById('google-signin-btn'),
-          { theme: 'outline', size: 'large', width: '100%', shape: 'pill' }
+          btnElem,
+          { theme: 'outline', size: 'large', width: 320, shape: 'pill' }
         );
       }
     };

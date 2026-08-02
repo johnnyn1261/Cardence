@@ -96,9 +96,9 @@ export default function ConcentrationGame({ deck, cards, onSwitchMode }) {
       const audioUrl = `/api/cards/audio/${audioKey}?token=${encodeURIComponent(token)}`;
       const audio = new Audio(audioUrl);
       audioRef.current = audio;
-      audio.play().catch(err => console.warn('Audio play prevented:', err));
+      audio.play().catch(() => {});
     } catch (err) {
-      console.error('Audio playback error:', err);
+      // Audio playback failed silently
     }
   };
 

@@ -25,9 +25,7 @@ public class DeckController {
 
     @GetMapping
     public ResponseEntity<List<DeckResponse>> getUserDecks(@AuthenticationPrincipal UserDetails userDetails) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         return ResponseEntity.ok(deckService.getUserDecks(userDetails.getUsername()));
     }
 
@@ -36,9 +34,7 @@ public class DeckController {
             @AuthenticationPrincipal UserDetails userDetails,
             @Valid @RequestBody DeckRequest request
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             DeckResponse response = deckService.createDeck(userDetails.getUsername(), request);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -52,9 +48,7 @@ public class DeckController {
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long deckId
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             DeckResponse response = deckService.getDeck(userDetails.getUsername(), deckId);
             return ResponseEntity.ok(response);
@@ -68,9 +62,7 @@ public class DeckController {
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long deckId
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             deckService.deleteDeck(userDetails.getUsername(), deckId);
             return ResponseEntity.ok().build();
@@ -85,9 +77,7 @@ public class DeckController {
             @PathVariable Long deckId,
             @Valid @RequestBody DeckRequest request
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             DeckResponse response = deckService.updateDeck(userDetails.getUsername(), deckId, request);
             return ResponseEntity.ok(response);
@@ -101,9 +91,7 @@ public class DeckController {
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long deckId
     ) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+
         try {
             DeckResponse response = deckService.toggleFavorite(userDetails.getUsername(), deckId);
             return ResponseEntity.ok(response);

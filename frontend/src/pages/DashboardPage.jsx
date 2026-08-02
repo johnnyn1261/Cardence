@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -6,17 +6,8 @@ import { apiFetch } from '../api/client';
 import Navbar from '../components/Navbar';
 import ShareCollectionModal from '../components/ShareCollectionModal';
 import Footer from '../components/Footer';
-
-const slugify = (text) => {
-  if (!text) return '';
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')       // Replace spaces with -
-    .replace(/[^\w\-]+/g, '')   // Remove all non-word chars
-    .replace(/\-\-+/g, '-');    // Replace multiple - with single -
-};
+import ConfirmModal, { useConfirmDialog } from '../components/ConfirmModal';
+import { slugify } from '../utils/formatters';
 
 const getHolidayGreeting = (date) => {
   const month = date.getMonth();
@@ -84,14 +75,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(false);
 
   // Confirm dialog state
-  const [confirmDialog, setConfirmDialog] = useState(null);
-  const showConfirm = (message) => new Promise((resolve) => {
-    setConfirmDialog({
-      message,
-      onConfirm: () => { setConfirmDialog(null); resolve(true); },
-      onCancel: () => { setConfirmDialog(null); resolve(false); },
-    });
-  });
+  const [confirmDialog, showConfirm] = useConfirmDialog();
 
   // Touch Drag & Drop states
   const deckTouchTimeoutRef = useRef(null);
@@ -177,7 +161,7 @@ export default function DashboardPage() {
       });
       setDecks(sorted);
     } catch (err) {
-      console.error('Failed to fetch decks:', err);
+      // console.error('Failed to fetch decks:', err);
     }
   };
 
@@ -191,7 +175,7 @@ export default function DashboardPage() {
       });
       setCollections(sorted);
     } catch (err) {
-      console.error('Failed to fetch collections:', err);
+      // console.error('Failed to fetch collections:', err);
     }
   };
 
@@ -200,7 +184,7 @@ export default function DashboardPage() {
       const data = await apiFetch('/study/analytics');
       setAnalytics(data);
     } catch (err) {
-      console.error('Failed to fetch analytics:', err);
+      // console.error('Failed to fetch analytics:', err);
     }
   };
 
@@ -254,7 +238,7 @@ export default function DashboardPage() {
       // Refresh collections to update deck counts
       await fetchCollections();
     } catch (err) {
-      console.error('Failed to move deck to folder:', err);
+      // console.error('Failed to move deck to folder:', err);
       showToast('Failed to move deck to folder: ' + err.message);
     }
   };
@@ -567,9 +551,9 @@ export default function DashboardPage() {
     }
   };
 
-  const standaloneDecks = decks.filter(d => d.collectionId === null);
-  const ownedCollections = collections.filter(c => c.isOwner !== false);
-  const sharedCollections = collections.filter(c => c.isOwner === false);
+  const standaloneDecks = useMemo(() => decks.filter(d => d.collectionId === null), [decks]);
+  const ownedCollections = useMemo(() => collections.filter(c => c.isOwner !== false), [collections]);
+  const sharedCollections = useMemo(() => collections.filter(c => c.isOwner === false), [collections]);
 
   return (
     <div className="dashboard">
@@ -999,20 +983,7 @@ export default function DashboardPage() {
       )}
 
       {/* Custom Confirm Dialog */}
-      {confirmDialog && (
-        <div className="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-          <div className="confirm-dialog">
-            <div className="confirm-dialog__header">
-              <h3 className="confirm-dialog__title" id="confirm-title">Are you sure?</h3>
-              <p className="confirm-dialog__message">{confirmDialog.message}</p>
-            </div>
-            <div className="confirm-dialog__actions">
-              <button className="confirm-dialog__cancel" onClick={confirmDialog.onCancel}>Cancel</button>
-              <button className="confirm-dialog__confirm" onClick={confirmDialog.onConfirm}>Delete</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal dialog={confirmDialog} />
       <Footer />
     </div>
   );

@@ -4,11 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-
-const getTodayDateString = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+import { getTodayDateString } from '../utils/formatters';
 
 export default function SettingsPage() {
   const { user, updateProfile } = useAuth();
@@ -33,11 +29,11 @@ export default function SettingsPage() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
 
-  // Preference Settings
-  const [themeMode, setThemeMode] = useState(() => localStorage.getItem('pref-theme-mode') || 'system');
-  const [themeColor, setThemeColor] = useState(() => localStorage.getItem('pref-theme-color') || 'teal-navy');
-  const [cardFont, setCardFont] = useState(() => localStorage.getItem('pref-card-font') || 'sans');
-  const [emojiStyle, setEmojiStyle] = useState(() => localStorage.getItem('pref-emoji-style') || 'unicode');
+  // Preference Settings (Per-user keys)
+  const userKey = user?.username ? `-${user.username}` : '';
+  const [themeMode, setThemeMode] = useState(() => localStorage.getItem(`pref-theme-mode${userKey}`) || localStorage.getItem('pref-theme-mode') || 'system');
+  const [themeColor, setThemeColor] = useState(() => localStorage.getItem(`pref-theme-color${userKey}`) || localStorage.getItem('pref-theme-color') || 'teal-navy');
+  const [cardFont, setCardFont] = useState(() => localStorage.getItem(`pref-card-font${userKey}`) || localStorage.getItem('pref-card-font') || 'sans');
   
   // Study Behavior Settings
   const [dailyGoalType, setDailyGoalType] = useState(() => localStorage.getItem('pref-daily-goal-type') || 'time');
@@ -131,7 +127,7 @@ export default function SettingsPage() {
     };
 
     applyTheme();
-    localStorage.setItem('pref-theme-mode', themeMode);
+    localStorage.setItem(`pref-theme-mode${userKey}`, themeMode);
 
     if (themeMode === 'system') {
       const media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -139,13 +135,13 @@ export default function SettingsPage() {
       media.addEventListener('change', listener);
       return () => media.removeEventListener('change', listener);
     }
-  }, [themeMode]);
+  }, [themeMode, userKey]);
 
   // Sync Theme Color Accent
   useEffect(() => {
     document.documentElement.setAttribute('data-color', themeColor);
-    localStorage.setItem('pref-theme-color', themeColor);
-  }, [themeColor]);
+    localStorage.setItem(`pref-theme-color${userKey}`, themeColor);
+  }, [themeColor, userKey]);
 
   // Sync Card Font
   useEffect(() => {
@@ -156,20 +152,8 @@ export default function SettingsPage() {
       mono: "'Fira Code', 'Courier New', monospace, var(--emoji-font-family)"
     };
     document.documentElement.style.setProperty('--card-font-family', fontFamilies[cardFont] || fontFamilies.sans);
-    localStorage.setItem('pref-card-font', cardFont);
-  }, [cardFont]);
-
-  // Sync Emoji Stack Style
-  useEffect(() => {
-    const emojiStacks = {
-      unicode: 'var(--emoji-font-default)',
-      android: '"Noto Color Emoji", var(--emoji-font-default)',
-      ios: '"Apple Color Emoji Web", "Apple Color Emoji", var(--emoji-font-default)'
-    };
-    const stack = emojiStacks[emojiStyle] || emojiStacks.unicode;
-    document.documentElement.style.setProperty('--emoji-font-family', stack);
-    localStorage.setItem('pref-emoji-style', emojiStyle);
-  }, [emojiStyle]);
+    localStorage.setItem(`pref-card-font${userKey}`, cardFont);
+  }, [cardFont, userKey]);
 
   // Reset Daily Goal progress
   const resetDailyGoalProgress = () => {
@@ -729,30 +713,6 @@ export default function SettingsPage() {
                       style={{ fontFamily: 'monospace', display: 'block', width: '100%', textAlign: 'left', padding: 'var(--space-2) var(--space-3)' }}
                     >
                       Monospace (Fira Code/Courier)
-                    </button>
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label>Emoji Style</label>
-                  <div className="theme-emoji-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-2)' }}>
-                    <button
-                      className={`btn-preference-option ${emojiStyle === 'unicode' ? 'active' : ''}`}
-                      onClick={() => setEmojiStyle('unicode')}
-                    >
-                      💻 Unicode
-                    </button>
-                    <button
-                      className={`btn-preference-option ${emojiStyle === 'android' ? 'active' : ''}`}
-                      onClick={() => setEmojiStyle('android')}
-                    >
-                      🤖 Android
-                    </button>
-                    <button
-                      className={`btn-preference-option ${emojiStyle === 'ios' ? 'active' : ''}`}
-                      onClick={() => setEmojiStyle('ios')}
-                    >
-                      🍏 iOS
                     </button>
                   </div>
                 </div>
