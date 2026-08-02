@@ -7,6 +7,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ConcentrationGame from '../components/ConcentrationGame';
 import AsteroidDefenderGame from '../components/AsteroidDefenderGame';
+import HotPotatoGame from '../components/HotPotatoGame';
 import { getTodayDateString } from '../utils/formatters';
 
 export default function StudyPage() {
@@ -407,6 +408,8 @@ export default function StudyPage() {
             <ConcentrationGame deck={activeDeck} cards={cards} />
           ) : mode === 'asteroid' ? (
             <AsteroidDefenderGame deck={activeDeck} cards={cards} />
+          ) : mode === 'hotpotato' ? (
+            <HotPotatoGame deck={activeDeck} cards={cards} roomId={searchParams.get('roomId')} onBackToDeck={() => navigate(`/decks/${deckId}`)} />
           ) : (
             <>
               <div className="study-view__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-2)' }}>

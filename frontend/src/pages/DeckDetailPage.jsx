@@ -6,6 +6,8 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ConfirmModal, { useConfirmDialog } from '../components/ConfirmModal';
 import { slugify, formatDuration } from '../utils/formatters';
+import HotPotatoLobbyModal from '../components/HotPotatoLobbyModal';
+import HotPotatoGame from '../components/HotPotatoGame';
 
 export default function DeckDetailPage() {
   const { deckId: urlDeckId } = useParams();
@@ -88,11 +90,23 @@ export default function DeckDetailPage() {
   // Confirm dialog state
   const [confirmDialog, showConfirm] = useConfirmDialog();
 
+  // Hot Potato Multiplayer Game
+  const [collaboratorCount, setCollaboratorCount] = useState(0);
+  const [hotPotatoLobbySession, setHotPotatoLobbySession] = useState(null);
+  const [hotPotatoActiveGameSession, setHotPotatoActiveGameSession] = useState(null);
+
   // Fetch Deck & Cards
   const fetchDeckMetadata = async () => {
     try {
       const data = await apiFetch(`/decks/${deckId}`);
       setActiveDeck(data);
+      if (data && data.collectionId) {
+        apiFetch(`/collections/${data.collectionId}/collaborators`)
+          .then(collabs => setCollaboratorCount(collabs.length))
+          .catch(() => setCollaboratorCount(0));
+      } else {
+        setCollaboratorCount(0);
+      }
     } catch (err) {
       // console.error('Failed to fetch deck metadata:', err);
     }
@@ -119,7 +133,19 @@ export default function DeckDetailPage() {
     }
     setFlippedCardIds([]);
     setDeckFilterQuery('');
+  }, [deckId]);
 
+  useEffect(() => {
+    const handleJoinLobby = (e) => {
+      if (e.detail) {
+        setHotPotatoLobbySession(e.detail);
+      }
+    };
+    window.addEventListener('hot-potato-join-lobby', handleJoinLobby);
+    return () => window.removeEventListener('hot-potato-join-lobby', handleJoinLobby);
+  }, []);
+
+  useEffect(() => {
     const handleSharedUpdate = () => {
       if (!isNaN(deckId)) {
         fetchDeckMetadata();
@@ -681,6 +707,27 @@ export default function DeckDetailPage() {
                         <button className="study-dropdown-item" onClick={() => { setGamesMenuOpen(false); navigate(`/decks/${deckId}/study?mode=asteroid`); }}>
                           🚀 Asteroid Defender
                         </button>
+                        <button
+                          className="study-dropdown-item"
+                          disabled={collaboratorCount === 0}
+                          title={collaboratorCount === 0 ? "Hot Potato requires at least 1 collaborator in this collection." : ""}
+                          style={{
+                            opacity: collaboratorCount === 0 ? 0.5 : 1,
+                            cursor: collaboratorCount === 0 ? 'not-allowed' : 'pointer'
+                          }}
+                          onClick={async () => {
+                            if (collaboratorCount === 0) return;
+                            setGamesMenuOpen(false);
+                            try {
+                              const session = await apiFetch(`/hot-potato/create?deckId=${deckId}`, { method: 'POST' });
+                              setHotPotatoLobbySession(session);
+                            } catch (err) {
+                              showToast('Failed to create Hot Potato room: ' + err.message, 'error');
+                            }
+                          }}
+                        >
+                          🔥 Hot Potato (Multiplayer)
+                        </button>
                       </div>
                     )}
                   </div>
@@ -1095,6 +1142,18 @@ export default function DeckDetailPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Hot Potato Multiplayer Lobby Modal */}
+      {hotPotatoLobbySession && (
+        <HotPotatoLobbyModal
+          initialSession={hotPotatoLobbySession}
+          onStartGame={(session) => {
+            setHotPotatoLobbySession(null);
+            navigate(`/decks/${deckId}/study?mode=hotpotato&roomId=${session.roomId}`);
+          }}
+          onClose={() => setHotPotatoLobbySession(null)}
+        />
       )}
 
       {/* Custom Confirm Dialog */}

@@ -6,6 +6,11 @@ import { apiFetch } from '../api/client';
 import cardenceLogo from '../assets/cardence.png';
 import FriendsModal from './FriendsModal';
 import { slugify } from '../utils/formatters';
+import {
+  updateTabBadge,
+  requestNotificationPermission,
+  sendDesktopNotification
+} from '../utils/browserNotifications';
 
 const getInitials = (name) => {
   return (name || 'U').charAt(0).toUpperCase();
@@ -55,6 +60,8 @@ export default function Navbar() {
       return [];
     }
   });
+
+  const [hotPotatoInvites, setHotPotatoInvites] = useState([]);
 
   // Sync dismissed & activity notifications when user changes
   useEffect(() => {
@@ -183,10 +190,19 @@ export default function Navbar() {
   };
 
   const activeNotifications = incomingRequestsList.filter(req => !dismissedNotifications.includes(req.friendshipId));
-  const hasActiveNotifications = activeNotifications.length > 0 || pendingShares.length > 0 || activityNotifications.length > 0;
+  const totalNotificationsCount = activeNotifications.length + pendingShares.length + activityNotifications.length + hotPotatoInvites.length;
+  const hasActiveNotifications = totalNotificationsCount > 0;
+
+  // Sync tab badge icon & document title with unread notifications count
+  useEffect(() => {
+    updateTabBadge(totalNotificationsCount);
+  }, [totalNotificationsCount]);
 
   useEffect(() => {
-    checkPendingRequests();
+    if (user) {
+      requestNotificationPermission();
+      checkPendingRequests();
+    }
   }, [user]);
 
   // Real-time notification listener via Server-Sent Events (SSE)
@@ -201,7 +217,9 @@ export default function Navbar() {
       try {
         const data = JSON.parse(e.data);
         checkPendingRequests();
-        showToast(`${data.displayName || data.username} sent you a friend request!`, 'info');
+        const msg = `${data.displayName || data.username} sent you a friend request!`;
+        showToast(msg, 'info');
+        sendDesktopNotification('Cardence — New Friend Request', msg);
       } catch (err) {
         // Error handling FRIEND_REQUEST_RECEIVED
       }
@@ -211,7 +229,9 @@ export default function Navbar() {
       try {
         const data = JSON.parse(e.data);
         checkPendingRequests();
-        showToast(`${data.displayName || data.username} accepted your friend request!`, 'success');
+        const msg = `${data.displayName || data.username} accepted your friend request!`;
+        showToast(msg, 'success');
+        sendDesktopNotification('Cardence — Friend Request Accepted', msg);
       } catch (err) {
         // Error handling FRIEND_REQUEST_ACCEPTED
       }
@@ -225,7 +245,9 @@ export default function Navbar() {
       try {
         const data = JSON.parse(e.data);
         checkPendingRequests();
-        showToast(`${data.sharedByDisplayName || data.sharedByUsername} shared a collection "${data.collectionName}" with you!`, 'info');
+        const msg = `${data.sharedByDisplayName || data.sharedByUsername} shared a collection "${data.collectionName}" with you!`;
+        showToast(msg, 'info');
+        sendDesktopNotification('Cardence — Collection Shared', msg);
       } catch (err) {
         // Error handling COLLECTION_SHARE_RECEIVED
       }
@@ -234,7 +256,9 @@ export default function Navbar() {
     eventSource.addEventListener('COLLECTION_SHARE_ACCEPTED', (e) => {
       try {
         const data = JSON.parse(e.data);
-        showToast(`${data.sharedWithDisplayName || data.sharedWithUsername} accepted your shared collection "${data.collectionName}"!`, 'success');
+        const msg = `${data.sharedWithDisplayName || data.sharedWithUsername} accepted your shared collection "${data.collectionName}"!`;
+        showToast(msg, 'success');
+        sendDesktopNotification('Cardence — Share Accepted', msg);
         window.dispatchEvent(new CustomEvent('shared-collection-updated', { detail: data }));
       } catch (err) {
         // Error handling COLLECTION_SHARE_ACCEPTED
@@ -244,7 +268,9 @@ export default function Navbar() {
     eventSource.addEventListener('SHARED_COLLECTION_UPDATED', (e) => {
       try {
         const data = JSON.parse(e.data);
-        showToast(`${data.actorDisplayName} ${data.action}`, 'info');
+        const msg = `${data.actorDisplayName} ${data.action}`;
+        showToast(msg, 'info');
+        sendDesktopNotification(`Cardence — ${data.collectionName}`, msg);
         window.dispatchEvent(new CustomEvent('shared-collection-updated', { detail: data }));
 
         const newActivity = {
@@ -271,6 +297,59 @@ export default function Navbar() {
       } catch (err) {
         // Error handling SHARED_COLLECTION_UPDATED
       }
+    });
+
+    eventSource.addEventListener('HOT_POTATO_INVITE', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        const msg = `${data.hostDisplayName || data.hostUsername} invited you to play Hot Potato in "${data.deckTitle}"!`;
+        showToast(msg, 'info');
+        sendDesktopNotification('🔥 Hot Potato Game Invite', msg);
+        setHotPotatoInvites(prev => [...prev.filter(inv => inv.roomId !== data.roomId), data]);
+      } catch (err) {
+        // Error handling HOT_POTATO_INVITE
+      }
+    });
+
+    const handleRoomSSE = (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        window.dispatchEvent(new CustomEvent('hot-potato-room-update', { detail: data }));
+      } catch (err) {}
+    };
+
+    eventSource.addEventListener('HOT_POTATO_ROOM_UPDATED', handleRoomSSE);
+    eventSource.addEventListener('HOT_POTATO_STARTED', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        window.dispatchEvent(new CustomEvent('hot-potato-started', { detail: data }));
+        navigate(`/decks/${data.deckId}/study?mode=hotpotato&roomId=${data.roomId}`);
+      } catch (err) {}
+    });
+    eventSource.addEventListener('HOT_POTATO_STATE_UPDATE', handleRoomSSE);
+    eventSource.addEventListener('HOT_POTATO_TICK', handleRoomSSE);
+    eventSource.addEventListener('HOT_POTATO_GAME_OVER', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        window.dispatchEvent(new CustomEvent('hot-potato-game-over', { detail: data }));
+      } catch (err) {}
+    });
+    eventSource.addEventListener('HOT_POTATO_DISCONNECTED', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        showToast('The game was closed because connection with 1 or more players was dropped.', 'warning');
+        window.dispatchEvent(new CustomEvent('hot-potato-disconnected', { detail: data }));
+        if (data.deckId) {
+          navigate(`/decks/${data.deckId}`);
+        }
+      } catch (err) {}
+    });
+    eventSource.addEventListener('HOT_POTATO_ROOM_DISBANDED', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        setHotPotatoInvites(prev => prev.filter(inv => inv.roomId !== data.roomId));
+        window.dispatchEvent(new CustomEvent('hot-potato-room-disbanded', { detail: data }));
+      } catch (err) {}
     });
 
     eventSource.onerror = (err) => {
@@ -597,10 +676,63 @@ export default function Navbar() {
           <button className="notifications-drawer__close" onClick={() => setNotificationsDrawerOpen(false)}>×</button>
         </div>
         <div className="notifications-drawer__content">
-          {activeNotifications.length === 0 && pendingShares.length === 0 && activityNotifications.length === 0 ? (
+          {activeNotifications.length === 0 && pendingShares.length === 0 && activityNotifications.length === 0 && hotPotatoInvites.length === 0 ? (
             <div className="notification-empty">No notifications!</div>
           ) : (
             <>
+              {hotPotatoInvites.map(invite => (
+                <div key={invite.roomId} className="notification-card" style={{ cursor: 'default', borderLeft: '4px solid #ef4444', position: 'relative' }}>
+                  <button
+                    type="button"
+                    className="notification-card__close"
+                    onClick={() => setHotPotatoInvites(prev => prev.filter(i => i.roomId !== invite.roomId))}
+                    title="Dismiss invitation"
+                    style={{
+                      position: 'absolute',
+                      top: '8px',
+                      right: '8px',
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--text-tertiary)',
+                      fontSize: '1.2rem',
+                      cursor: 'pointer',
+                      lineHeight: 1,
+                      padding: '2px 6px'
+                    }}
+                  >
+                    ×
+                  </button>
+                  <div className="notification-card__text" style={{ marginBottom: 'var(--space-2)', paddingRight: '20px' }}>
+                    🔥 <strong>{invite.hostDisplayName || invite.hostUsername}</strong> invited you to play Hot Potato in <strong>"{invite.deckTitle}"</strong>
+                  </div>
+                  <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+                    <button
+                      type="button"
+                      className="btn-accent"
+                      style={{ padding: 'var(--space-1) var(--space-3)', fontSize: 'var(--font-xs)', backgroundColor: '#ef4444' }}
+                      onClick={async () => {
+                        try {
+                          const session = await apiFetch(`/hot-potato/${invite.roomId}/join`, { method: 'POST' });
+                          setHotPotatoInvites(prev => prev.filter(i => i.roomId !== invite.roomId));
+                          setNotificationsDrawerOpen(false);
+                          navigate(`/decks/${invite.deckId}`);
+                          setTimeout(() => {
+                            window.dispatchEvent(new CustomEvent('hot-potato-join-lobby', { detail: session }));
+                          }, 150);
+                        } catch (err) {
+                          if (err.message && err.message.toLowerCase().includes('full')) {
+                            showToast('Unable to join room because it is already full (maximum 4 players).', 'warning');
+                          } else {
+                            showToast('Unable to join room: ' + err.message, 'warning');
+                          }
+                        }
+                      }}
+                    >
+                      Join Game
+                    </button>
+                  </div>
+                </div>
+              ))}
               {pendingShares.map(share => (
                 <div key={share.shareId} className="notification-card" style={{ cursor: 'default' }}>
                   <div className="notification-card__text" style={{ marginBottom: 'var(--space-2)' }}>
