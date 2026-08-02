@@ -62,7 +62,7 @@ public class CardService {
 
         Card savedCard = cardRepository.save(card);
         
-        notifyCollectionCollaborators(username, deck, "A new card was added");
+        notifyCollectionCollaborators(username, deck, "added a card to deck \"" + deck.getTitle() + "\" in collection \"" + deck.getCollection().getName() + "\"");
 
         return mapToResponse(savedCard);
     }
@@ -91,7 +91,7 @@ public class CardService {
 
         Card updatedCard = cardRepository.save(card);
 
-        notifyCollectionCollaborators(username, deck, "A card was updated");
+        notifyCollectionCollaborators(username, deck, "edited a card in deck \"" + deck.getTitle() + "\" in collection \"" + deck.getCollection().getName() + "\"");
 
         return mapToResponse(updatedCard);
     }
@@ -112,7 +112,7 @@ public class CardService {
 
         cardRepository.delete(card);
 
-        notifyCollectionCollaborators(username, deck, "A card was deleted");
+        notifyCollectionCollaborators(username, deck, "deleted a card from deck \"" + deck.getTitle() + "\" in collection \"" + deck.getCollection().getName() + "\"");
     }
 
     public PresignedUrlResponse generateAudioUploadUrl(String username, Long deckId) {

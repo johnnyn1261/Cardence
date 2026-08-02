@@ -84,6 +84,14 @@ public class CollectionService {
         collection.setDescription(request.description());
 
         Collection saved = collectionRepository.save(collection);
+        
+        notifyCollaborators(saved, user, "SHARED_COLLECTION_UPDATED", Map.of(
+                "collectionId", saved.getId(),
+                "collectionName", saved.getName(),
+                "action", "edited collection \"" + saved.getName() + "\"",
+                "actorDisplayName", user.getDisplayName() != null ? user.getDisplayName() : user.getUsername()
+        ));
+
         return mapToResponse(saved, user);
     }
 

@@ -83,9 +83,9 @@ public class DeckService {
             collectionService.notifyCollaborators(savedDeck.getCollection(), user, "SHARED_COLLECTION_UPDATED", Map.of(
                     "collectionId", savedDeck.getCollection().getId(),
                     "collectionName", savedDeck.getCollection().getName(),
-                    "action", "A new deck was added",
+                    "action", "added deck \"" + savedDeck.getTitle() + "\" to collection \"" + savedDeck.getCollection().getName() + "\"",
                     "deckTitle", savedDeck.getTitle(),
-                    "actorDisplayName", user.getDisplayName()
+                    "actorDisplayName", user.getDisplayName() != null ? user.getDisplayName() : user.getUsername()
             ));
         }
 
@@ -127,9 +127,9 @@ public class DeckService {
             collectionService.notifyCollaborators(savedDeck.getCollection(), user, "SHARED_COLLECTION_UPDATED", Map.of(
                     "collectionId", savedDeck.getCollection().getId(),
                     "collectionName", savedDeck.getCollection().getName(),
-                    "action", "A deck was updated",
+                    "action", "updated deck \"" + savedDeck.getTitle() + "\" in collection \"" + savedDeck.getCollection().getName() + "\"",
                     "deckTitle", savedDeck.getTitle(),
-                    "actorDisplayName", user.getDisplayName()
+                    "actorDisplayName", user.getDisplayName() != null ? user.getDisplayName() : user.getUsername()
             ));
         }
 
@@ -159,9 +159,9 @@ public class DeckService {
             collectionService.notifyCollaborators(deckCollection, user, "SHARED_COLLECTION_UPDATED", Map.of(
                     "collectionId", deckCollection.getId(),
                     "collectionName", deckCollection.getName(),
-                    "action", "A deck was deleted",
+                    "action", "deleted deck \"" + deckTitle + "\" from collection \"" + deckCollection.getName() + "\"",
                     "deckTitle", deckTitle,
-                    "actorDisplayName", user.getDisplayName()
+                    "actorDisplayName", user.getDisplayName() != null ? user.getDisplayName() : user.getUsername()
             ));
         }
     }

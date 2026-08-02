@@ -158,10 +158,10 @@ export default function Navbar() {
     }
   };
 
-  const handleDismissActivityGroup = (collectionId, e) => {
+  const handleDismissActivityItem = (id, e) => {
     if (e) e.stopPropagation();
     setActivityNotifications(prev => {
-      const updated = prev.filter(item => item.collectionId !== collectionId);
+      const updated = prev.filter(item => item.id !== id);
       if (user) {
         localStorage.setItem(`activity-notifications-${user.username}`, JSON.stringify(updated));
       }
@@ -170,22 +170,6 @@ export default function Navbar() {
   };
 
   const activeNotifications = incomingRequestsList.filter(req => !dismissedNotifications.includes(req.friendshipId));
-  
-  // Group activity notifications by collectionId
-  const groupedActivityNotifications = Object.values(
-    activityNotifications.reduce((acc, item) => {
-      if (!acc[item.collectionId]) {
-        acc[item.collectionId] = {
-          collectionId: item.collectionId,
-          collectionName: item.collectionName,
-          items: []
-        };
-      }
-      acc[item.collectionId].items.push(item);
-      return acc;
-    }, {})
-  );
-
   const hasActiveNotifications = activeNotifications.length > 0 || pendingShares.length > 0 || activityNotifications.length > 0;
 
   useEffect(() => {
@@ -247,7 +231,7 @@ export default function Navbar() {
     eventSource.addEventListener('SHARED_COLLECTION_UPDATED', (e) => {
       try {
         const data = JSON.parse(e.data);
-        showToast(`${data.actorDisplayName} made changes to "${data.collectionName}": ${data.action}`, 'info');
+        showToast(`${data.actorDisplayName} ${data.action}`, 'info');
         window.dispatchEvent(new CustomEvent('shared-collection-updated', { detail: data }));
 
         const newActivity = {
@@ -590,7 +574,7 @@ export default function Navbar() {
           <button className="notifications-drawer__close" onClick={() => setNotificationsDrawerOpen(false)}>×</button>
         </div>
         <div className="notifications-drawer__content">
-          {activeNotifications.length === 0 && pendingShares.length === 0 && groupedActivityNotifications.length === 0 ? (
+          {activeNotifications.length === 0 && pendingShares.length === 0 && activityNotifications.length === 0 ? (
             <div className="notification-empty">No notifications!</div>
           ) : (
             <>
@@ -620,47 +604,21 @@ export default function Navbar() {
                 </div>
               ))}
               
-              {groupedActivityNotifications.map(group => {
-                const count = group.items.length;
-                const latestItem = group.items[group.items.length - 1];
-                return (
-                  <div key={group.collectionId} className="notification-card" style={{ cursor: 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div className="notification-card__text" style={{ flex: 1, paddingRight: 'var(--space-2)' }}>
-                      {count === 1 ? (
-                        <>
-                          <strong>{latestItem.actorDisplayName}</strong> made changes to <strong>"{group.collectionName}"</strong>: {latestItem.action}
-                        </>
-                      ) : (
-                        <>
-                          <strong>{count} updates</strong> to <strong>"{group.collectionName}"</strong> (latest by {latestItem.actorDisplayName})
-                        </>
-                      )}
-                    </div>
-                    {count > 1 && (
-                      <span className="notification-card__badge" style={{
-                        backgroundColor: 'var(--accent-primary, #6cbbaf)',
-                        color: '#121212',
-                        fontSize: '11px',
-                        fontWeight: 'bold',
-                        borderRadius: '9999px',
-                        padding: '2px 7px',
-                        marginRight: 'var(--space-2)',
-                        flexShrink: 0
-                      }}>
-                        {count}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      className="notification-card__close"
-                      onClick={(e) => handleDismissActivityGroup(group.collectionId, e)}
-                      title="Dismiss notification"
-                    >
-                      ×
-                    </button>
+              {activityNotifications.map(item => (
+                <div key={item.id} className="notification-card" style={{ cursor: 'default', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div className="notification-card__text" style={{ flex: 1, paddingRight: 'var(--space-2)' }}>
+                    <strong>{item.actorDisplayName}</strong> {item.action}
                   </div>
-                );
-              })}
+                  <button
+                    type="button"
+                    className="notification-card__close"
+                    onClick={(e) => handleDismissActivityItem(item.id, e)}
+                    title="Dismiss notification"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
 
               {activeNotifications.map(notification => (
                 <div

@@ -9,7 +9,7 @@ export default function LandingPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('sharing');
+  const [activeTab, setActiveTab] = useState('games');
   const [openFaq, setOpenFaq] = useState(null);
 
   const toggleFaq = (index) => {
@@ -30,8 +30,12 @@ export default function LandingPage() {
       a: 'Yes! Cardence includes native browser audio recording backed by MinIO cloud storage. You can record pronunciation directly on the back of any flashcard and play it back during review sessions.'
     },
     {
+      q: 'How do Gamified Study Modes like Concentration & Asteroid Defender work?',
+      a: 'Gamified Study Modes transform any flashcard deck into an interactive game. Concentration challenges your memory with 3D card-flip matching, while Asteroid Defender is a 60fps arcade shooter where you aim lasers to vaporize incoming term asteroids. Both modes track high scores per deck!'
+    },
+    {
       q: 'Is Cardence free to use?',
-      a: 'Yes, Cardence is completely free to use with full access to shared collections, audio recording, and real-time push notifications.'
+      a: 'Yes, Cardence is completely free to use with full access to shared collections, audio recording, gamified modes, and real-time push notifications.'
     },
     {
       q: 'What happens if a shared collection owner deletes a collection?',
@@ -72,7 +76,7 @@ export default function LandingPage() {
       <section className="hero-section">
         <div className="landing-container">
           <div className="hero-badge">
-            <span>✨</span> Next-Gen Collaborative Flashcard Platform
+            <span>🎮 NEW</span> Gamified Arcade & 3D Memory Study Modes Now Live!
           </div>
           <h1 className="hero-title">
             Master Any Subject, <br />
@@ -175,6 +179,14 @@ export default function LandingPage() {
           </div>
 
           <div className="features-grid">
+            <div className="feature-card" style={{ borderColor: 'rgba(108, 187, 175, 0.4)', background: 'linear-gradient(135deg, rgba(108, 187, 175, 0.1) 0%, rgba(30, 30, 30, 0.8) 100%)' }}>
+              <div className="feature-icon-box">🚀</div>
+              <h3 className="feature-card__title">Gamified Study Modes</h3>
+              <p className="feature-card__text">
+                Train recall with physics-driven Asteroid Defender arcade shooter and 3D Concentration memory grids. Earn combo multipliers and track high scores for every deck.
+              </p>
+            </div>
+
             <div className="feature-card">
               <div className="feature-icon-box">👥</div>
               <h3 className="feature-card__title">Real-Time Shared Collections</h3>
@@ -236,6 +248,12 @@ export default function LandingPage() {
 
           <div className="demo-tabs">
             <button
+              className={`demo-tab-btn ${activeTab === 'games' ? 'demo-tab-btn--active' : ''}`}
+              onClick={() => setActiveTab('games')}
+            >
+              🎮 Gamified Arcade & Memory
+            </button>
+            <button
               className={`demo-tab-btn ${activeTab === 'sharing' ? 'demo-tab-btn--active' : ''}`}
               onClick={() => setActiveTab('sharing')}
             >
@@ -256,6 +274,26 @@ export default function LandingPage() {
           </div>
 
           <div className="demo-display-box">
+            {activeTab === 'games' && (
+              <div style={{ textAlign: 'center', maxWidth: '650px' }}>
+                <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🎮</div>
+                <h3 style={{ fontSize: '1.4rem', fontWeight: '700', color: '#ffffff', marginBottom: '0.75rem' }}>Arcade Shooter & 3D Memory Grid Games</h3>
+                <p style={{ color: '#9ca3af', lineHeight: '1.6', marginBottom: '1.5rem' }}>
+                  Turn study sessions into high-speed arcade challenges. Test rapid recall with physics-driven Asteroid Defender space shooting and Concentration 3D card-flip matching. High scores persist per deck!
+                </p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem', textAlign: 'left' }}>
+                  <div style={{ background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(108, 187, 175, 0.3)', borderRadius: '12px', padding: '1rem' }}>
+                    <div style={{ color: '#6cbbaf', fontWeight: '700', marginBottom: '0.4rem' }}>🧩 Concentration</div>
+                    <p style={{ color: '#9ca3af', fontSize: '0.85rem', margin: 0 }}>Match 3D card pairs with move counters, streak multipliers, voice audio playback, and star ratings.</p>
+                  </div>
+                  <div style={{ background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(108, 187, 175, 0.3)', borderRadius: '12px', padding: '1rem' }}>
+                    <div style={{ color: '#6cbbaf', fontWeight: '700', marginBottom: '0.4rem' }}>🚀 Asteroid Defender</div>
+                    <p style={{ color: '#9ca3af', fontSize: '0.85rem', margin: 0 }}>60fps canvas space shooter with rotating turret defense, crater rock physics, particle explosions, and lasers.</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {activeTab === 'sharing' && (
               <div style={{ textAlign: 'center', maxWidth: '600px' }}>
                 <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🤝</div>

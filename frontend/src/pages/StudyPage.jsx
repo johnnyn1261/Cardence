@@ -5,6 +5,8 @@ import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../api/client';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import ConcentrationGame from '../components/ConcentrationGame';
+import AsteroidDefenderGame from '../components/AsteroidDefenderGame';
 
 const getTodayDateString = () => {
   const d = new Date();
@@ -21,7 +23,14 @@ export default function StudyPage() {
 
   const [searchParams] = useSearchParams();
   const direction = searchParams.get('direction') || 'front';
+  const mode = searchParams.get('mode') || 'flashcards';
   const initialFlippedState = direction === 'back';
+
+  const handleModeChange = (newMode) => {
+    const currentParams = new URLSearchParams(searchParams);
+    currentParams.set('mode', newMode);
+    navigate(`/decks/${deckId}/study?${currentParams.toString()}`, { replace: true });
+  };
 
   const [activeDeck, setActiveDeck] = useState(null);
   const [cards, setCards] = useState([]);
@@ -390,7 +399,7 @@ export default function StudyPage() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 'var(--space-2)', minHeight: '36px' }}>
             <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span>Studying: {activeDeck?.title}</span>
-              {cards.length > 0 && (
+              {mode === 'flashcards' && cards.length > 0 && (
                 <span style={{ fontSize: 'var(--font-md)', color: 'var(--text-muted)', fontWeight: 'normal' }}>
                   {currentCardIndex + 1}/{cards.length}
                 </span>
@@ -398,201 +407,210 @@ export default function StudyPage() {
             </h3>
           </div>
 
-          <div className="study-view__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-2)' }}>
-            <div style={{ textAlign: 'left' }}>
-              <button
-                type="button"
-                className="btn-icon"
-                onClick={() => {
-                  navigate('/settings', { state: { defaultTab: 'study' } });
-                }}
-                style={{ fontSize: '1.2rem', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                title="Study Settings"
-                aria-label="Study Settings"
-              >
-                ⚙️
-              </button>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-              <button
-                type="button"
-                className="btn-icon"
-                onClick={() => {
-                  const nextVal = !autoplayRepeat;
-                  setAutoplayRepeat(nextVal);
-                  localStorage.setItem('pref-autoplay-repeat', nextVal.toString());
-                }}
-                style={{
-                  fontSize: '1.2rem',
-                  width: '36px',
-                  height: '36px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: autoplayRepeat ? 'color-mix(in srgb, var(--accent-primary) 20%, transparent)' : 'transparent',
-                  color: autoplayRepeat ? 'var(--accent-primary)' : 'var(--text-secondary)'
-                }}
-                title={autoplayRepeat ? "Disable Repeat" : "Enable Repeat"}
-                aria-label={autoplayRepeat ? "Disable Repeat" : "Enable Repeat"}
-              >
-                🔁
-              </button>
-              <button
-                type="button"
-                className="btn-icon"
-                onClick={() => setAutoplayActive(!autoplayActive)}
-                style={{
-                  fontSize: '1.2rem',
-                  width: '36px',
-                  height: '36px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: autoplayActive ? 'color-mix(in srgb, var(--accent-primary) 20%, transparent)' : 'transparent',
-                  color: autoplayActive ? 'var(--accent-primary)' : 'var(--text-secondary)'
-                }}
-                title={autoplayActive ? "Pause Autoplay" : "Start Autoplay"}
-                aria-label={autoplayActive ? "Pause Autoplay" : "Start Autoplay"}
-              >
-                {autoplayActive ? '⏸️' : '▶️'}
-              </button>
-              <button
-                type="button"
-                className="btn-icon"
-                onClick={() => {
-                  if (audioInstance) {
-                    audioInstance.pause();
-                  }
-                  navigate(-1);
-                }}
-                style={{ fontSize: '1.2rem', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                title="Exit Study"
-                aria-label="Exit Study"
-              >
-                ❌
-              </button>
-            </div>
-          </div>
-
-          {fireworksActive && (
-            <div className="fireworks-overlay">
-              <div className="firework fw-1"></div>
-              <div className="firework fw-2"></div>
-              <div className="firework fw-3"></div>
-              <div className="firework fw-4"></div>
-              <div className="firework fw-5"></div>
-            </div>
-          )}
-
-          {/* Daily Study Goal Progress Bar */}
-          <div className={`study-goal-container ${dailyGoalCollapsed ? 'study-goal-container--collapsed' : ''}`}>
-            <div
-              className="study-goal-header"
-              onClick={() => setDailyGoalCollapsed(!dailyGoalCollapsed)}
-              style={{ cursor: 'pointer', userSelect: 'none' }}
-            >
-              <span className="study-goal-title">
-                {isGoalAchieved ? '🎉 Daily Goal Achieved!' : '📈 Daily Study Goal'}
-              </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span className="study-goal-percentage">{progressPercent}%</span>
-                <span style={{ display: 'flex', alignItems: 'center', color: 'var(--text-muted)' }}>
-                  {dailyGoalCollapsed ? (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                  ) : (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="18 15 12 9 6 15"></polyline>
-                    </svg>
-                  )}
-                </span>
-              </div>
-            </div>
-            {!dailyGoalCollapsed && (
-              <div className="study-goal-body animate-fade-in" style={{ marginTop: 'var(--space-3)' }}>
-                <div className="study-goal-bar-track">
-                  <div
-                    className={`study-goal-bar-fill ${isGoalAchieved ? 'study-goal-bar-fill--complete' : ''}`}
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-                <div className="study-goal-label">
-                  {goalLabel}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {card ? (
+          {mode === 'concentration' ? (
+            <ConcentrationGame deck={activeDeck} cards={cards} />
+          ) : mode === 'asteroid' ? (
+            <AsteroidDefenderGame deck={activeDeck} cards={cards} />
+          ) : (
             <>
-              <div className="study-view__card-area">
-                <div className="flashcard-wrapper" style={{ minHeight: '300px' }}>
-                  <div
-                    className={`flashcard-item ${studyCardFlipped ? 'flipped' : ''}`}
-                    onClick={handleCardFlip}
+              <div className="study-view__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-2)' }}>
+                <div style={{ textAlign: 'left' }}>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    onClick={() => {
+                      navigate('/settings', { state: { defaultTab: 'study' } });
+                    }}
+                    style={{ fontSize: '1.2rem', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    title="Study Settings"
+                    aria-label="Study Settings"
                   >
-                    {/* Front Face */}
-                    <div className="flashcard-face" style={{ minHeight: '300px' }}>
-                      <div className="flashcard-face__header">
-                        <span className="flashcard-face__label">Front</span>
-                      </div>
-                      <div className="flashcard-face__content">
-                        {card.frontText}
-                      </div>
-                      <div className="flashcard-face__footer">
-                        Click to flip and reveal answer
-                      </div>
-                    </div>
+                    ⚙️
+                  </button>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    onClick={() => {
+                      const nextVal = !autoplayRepeat;
+                      setAutoplayRepeat(nextVal);
+                      localStorage.setItem('pref-autoplay-repeat', nextVal.toString());
+                      showToast(nextVal ? 'Repeat enabled' : 'Repeat disabled', 'info');
+                    }}
+                    style={{
+                      fontSize: '1.2rem',
+                      width: '36px',
+                      height: '36px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: autoplayRepeat ? 'rgba(108, 187, 175, 0.2)' : 'transparent',
+                      borderColor: autoplayRepeat ? 'var(--accent-primary)' : 'transparent'
+                    }}
+                    title={autoplayRepeat ? 'Repeat Loop: ON' : 'Repeat Loop: OFF'}
+                    aria-label="Toggle Repeat"
+                  >
+                    🔁
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    onClick={() => setAutoplayActive(!autoplayActive)}
+                    style={{
+                      fontSize: '1.2rem',
+                      width: '36px',
+                      height: '36px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: autoplayActive ? 'rgba(108, 187, 175, 0.2)' : 'transparent',
+                      color: autoplayActive ? 'var(--accent-primary)' : 'var(--text-secondary)'
+                    }}
+                    title={autoplayActive ? 'Pause Autoplay' : 'Start Autoplay'}
+                    aria-label={autoplayActive ? 'Pause Autoplay' : 'Start Autoplay'}
+                  >
+                    {autoplayActive ? '⏸️' : '▶️'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    onClick={() => {
+                      if (audioInstance) {
+                        audioInstance.pause();
+                      }
+                      navigate(-1);
+                    }}
+                    style={{ fontSize: '1.2rem', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    title="Exit Study"
+                    aria-label="Exit Study"
+                  >
+                    ❌
+                  </button>
+                </div>
+              </div>
 
-                    {/* Back Face */}
-                    <div className="flashcard-face flashcard-back" style={{ minHeight: '300px' }}>
-                      <div className="flashcard-face__header">
-                        <span className="flashcard-face__label">Back</span>
-                      </div>
-                      <div className="flashcard-face__content" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-                        <div>{card.backText}</div>
-                        {card.audioUrl && (
-                          <button
-                            type="button"
-                            className={`btn-audio-emoji ${playingAudioId === card.id ? 'btn-audio-emoji--playing' : ''}`}
-                            onClick={(e) => handlePlayAudio(card.id, card.audioUrl, e)}
-                            title="Play voice annotation"
-                            aria-label="Play voice annotation"
-                          >
-                            🔊
-                          </button>
-                        )}
-                      </div>
-                      <div className="flashcard-face__footer">
-                        Click to flip back
+              {fireworksActive && (
+                <div className="fireworks-overlay">
+                  <div className="firework fw-1"></div>
+                  <div className="firework fw-2"></div>
+                  <div className="firework fw-3"></div>
+                  <div className="firework fw-4"></div>
+                  <div className="firework fw-5"></div>
+                </div>
+              )}
+
+              {/* Daily Study Goal Progress Bar */}
+              <div className={`study-goal-container ${dailyGoalCollapsed ? 'study-goal-container--collapsed' : ''}`}>
+                <div
+                  className="study-goal-header"
+                  onClick={() => setDailyGoalCollapsed(!dailyGoalCollapsed)}
+                  style={{ cursor: 'pointer', userSelect: 'none' }}
+                >
+                  <span className="study-goal-title">
+                    {isGoalAchieved ? '🎉 Daily Goal Achieved!' : '📈 Daily Study Goal'}
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <span className="study-goal-percentage">{progressPercent}%</span>
+                    <span style={{ display: 'flex', alignItems: 'center', color: 'var(--text-muted)' }}>
+                      {dailyGoalCollapsed ? (
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                      ) : (
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="18 15 12 9 6 15"></polyline>
+                        </svg>
+                      )}
+                    </span>
+                  </div>
+                </div>
+                {!dailyGoalCollapsed && (
+                  <div className="study-goal-body animate-fade-in" style={{ marginTop: 'var(--space-3)' }}>
+                    <div className="study-goal-bar-track">
+                      <div
+                        className={`study-goal-bar-fill ${isGoalAchieved ? 'study-goal-bar-fill--complete' : ''}`}
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                    </div>
+                    <div className="study-goal-label">
+                      {goalLabel}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {card ? (
+                <>
+                  <div className="study-view__card-area">
+                    <div className="flashcard-wrapper" style={{ minHeight: '300px' }}>
+                      <div
+                        className={`flashcard-item ${studyCardFlipped ? 'flipped' : ''}`}
+                        onClick={handleCardFlip}
+                      >
+                        {/* Front Face */}
+                        <div className="flashcard-face" style={{ minHeight: '300px' }}>
+                          <div className="flashcard-face__header">
+                            <span className="flashcard-face__label">Front</span>
+                          </div>
+                          <div className="flashcard-face__content">
+                            {card.frontText}
+                          </div>
+                          <div className="flashcard-face__footer">
+                            Click to flip and reveal answer
+                          </div>
+                        </div>
+
+                        {/* Back Face */}
+                        <div className="flashcard-face flashcard-back" style={{ minHeight: '300px' }}>
+                          <div className="flashcard-face__header">
+                            <span className="flashcard-face__label">Back</span>
+                          </div>
+                          <div className="flashcard-face__content" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+                            <div>{card.backText}</div>
+                            {card.audioUrl && (
+                              <button
+                                type="button"
+                                className={`btn-audio-emoji ${playingAudioId === card.id ? 'btn-audio-emoji--playing' : ''}`}
+                                onClick={(e) => handlePlayAudio(card.id, card.audioUrl, e)}
+                                title="Play voice annotation"
+                                aria-label="Play voice annotation"
+                              >
+                                🔊
+                              </button>
+                            )}
+                          </div>
+                          <div className="flashcard-face__footer">
+                            Click to flip back
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
 
-              <div className="study-view__controls">
-                <button
-                  className="btn-ghost"
-                  onClick={handlePrevCard}
-                  disabled={!autoplayRepeat && currentCardIndex === 0}
-                >
-                  ⬅️ Prev
-                </button>
-                <button
-                  className="btn-accent"
-                  onClick={handleNextCard}
-                  disabled={!autoplayRepeat && currentCardIndex === cards.length - 1}
-                >
-                  Next ➡️
-                </button>
-              </div>
+                  <div className="study-view__controls">
+                    <button
+                      className="btn-ghost"
+                      onClick={handlePrevCard}
+                      disabled={!autoplayRepeat && currentCardIndex === 0}
+                    >
+                      ⬅️ Prev
+                    </button>
+                    <button
+                      className="btn-accent"
+                      onClick={handleNextCard}
+                      disabled={!autoplayRepeat && currentCardIndex === cards.length - 1}
+                    >
+                      Next ➡️
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="empty-state">
+                  <p>No cards to display.</p>
+                </div>
+              )}
             </>
-          ) : (
-            <div className="empty-state">
-              <p>No cards to display.</p>
-            </div>
           )}
         </div>
       </main>

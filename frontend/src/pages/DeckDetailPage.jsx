@@ -43,10 +43,17 @@ export default function DeckDetailPage() {
   const [studyMenuOpen, setStudyMenuOpen] = useState(false);
   const studyMenuRef = useRef(null);
 
+  // Games Dropdown Menu
+  const [gamesMenuOpen, setGamesMenuOpen] = useState(false);
+  const gamesMenuRef = useRef(null);
+
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (studyMenuRef.current && !studyMenuRef.current.contains(e.target)) {
         setStudyMenuOpen(false);
+      }
+      if (gamesMenuRef.current && !gamesMenuRef.current.contains(e.target)) {
+        setGamesMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -679,22 +686,43 @@ export default function DeckDetailPage() {
             </div>
             <div className="deck-detail__actions" style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center' }}>
               {cards.length > 0 && (
-                <div className="study-dropdown-wrapper" ref={studyMenuRef}>
-                  <button className="btn-accent" onClick={() => setStudyMenuOpen(!studyMenuOpen)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                    <span>📖 Study Deck</span>
-                    <span style={{ fontSize: '0.75rem', transition: 'transform 0.2s', transform: studyMenuOpen ? 'rotate(180deg)' : 'none' }}>▼</span>
-                  </button>
-                  {studyMenuOpen && (
-                    <div className="study-dropdown-menu">
-                      <button className="study-dropdown-item" onClick={() => { setStudyMenuOpen(false); navigate(`/decks/${deckId}/study?direction=front`); }}>
-                        👉 From the Front
-                      </button>
-                      <button className="study-dropdown-item" onClick={() => { setStudyMenuOpen(false); navigate(`/decks/${deckId}/study?direction=back`); }}>
-                        👈 From the Back
-                      </button>
-                    </div>
-                  )}
-                </div>
+                <>
+                  {/* Games Dropdown Button */}
+                  <div className="study-dropdown-wrapper" ref={gamesMenuRef}>
+                    <button className="btn-accent" onClick={() => setGamesMenuOpen(!gamesMenuOpen)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                      <span>🎮 Games</span>
+                      <span style={{ fontSize: '0.75rem', transition: 'transform 0.2s', transform: gamesMenuOpen ? 'rotate(180deg)' : 'none' }}>▼</span>
+                    </button>
+                    {gamesMenuOpen && (
+                      <div className="study-dropdown-menu">
+                        <button className="study-dropdown-item" onClick={() => { setGamesMenuOpen(false); navigate(`/decks/${deckId}/study?mode=concentration`); }}>
+                          🧩 Concentration
+                        </button>
+                        <button className="study-dropdown-item" onClick={() => { setGamesMenuOpen(false); navigate(`/decks/${deckId}/study?mode=asteroid`); }}>
+                          🚀 Asteroid Defender
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Study Deck Dropdown Button */}
+                  <div className="study-dropdown-wrapper" ref={studyMenuRef}>
+                    <button className="btn-accent" onClick={() => setStudyMenuOpen(!studyMenuOpen)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                      <span>📖 STUDY DECK</span>
+                      <span style={{ fontSize: '0.75rem', transition: 'transform 0.2s', transform: studyMenuOpen ? 'rotate(180deg)' : 'none' }}>▼</span>
+                    </button>
+                    {studyMenuOpen && (
+                      <div className="study-dropdown-menu">
+                        <button className="study-dropdown-item" onClick={() => { setStudyMenuOpen(false); navigate(`/decks/${deckId}/study?direction=front&mode=flashcards`); }}>
+                          👉 From the Front
+                        </button>
+                        <button className="study-dropdown-item" onClick={() => { setStudyMenuOpen(false); navigate(`/decks/${deckId}/study?direction=back&mode=flashcards`); }}>
+                          👈 From the Back
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </>
               )}
               <button className="btn-accent" onClick={openCreateCardModal}>
                 ➕ Add Card

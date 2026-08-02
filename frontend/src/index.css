@@ -1,6 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap');
 @import './styles/design-tokens.css';
 @import './styles/dashboard.css';
+@import './styles/concentration.css';
+@import './styles/asteroid.css';
 
 @font-face {
   font-family: 'Apple Color Emoji Web';
