@@ -1,14 +1,15 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../api/client';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import ConcentrationGame from '../components/ConcentrationGame';
-import AsteroidDefenderGame from '../components/AsteroidDefenderGame';
-import HotPotatoGame from '../components/HotPotatoGame';
 import { getTodayDateString } from '../utils/formatters';
+
+const ConcentrationGame = lazy(() => import('../components/ConcentrationGame'));
+const AsteroidDefenderGame = lazy(() => import('../components/AsteroidDefenderGame'));
+const HotPotatoGame = lazy(() => import('../components/HotPotatoGame'));
 
 export default function StudyPage() {
   const { deckId: urlDeckId } = useParams();
@@ -54,6 +55,11 @@ export default function StudyPage() {
   // Audio playback
   const [playingAudioId, setPlayingAudioId] = useState(null);
   const [audioInstance, setAudioInstance] = useState(null);
+  const audioInstanceRef = useRef(null);
+
+  const handleBackToDeck = useCallback(() => {
+    navigate(`/decks/${deckId}`);
+  }, [navigate, deckId]);
 
   // Fetch Deck metadata and cards
   useEffect(() => {
@@ -72,8 +78,9 @@ export default function StudyPage() {
     }
 
     return () => {
-      if (audioInstance) {
-        audioInstance.pause();
+      if (audioInstanceRef.current) {
+        audioInstanceRef.current.pause();
+        audioInstanceRef.current = null;
       }
     };
   }, [urlDeckId]);
@@ -173,7 +180,7 @@ export default function StudyPage() {
         setStudyTimeToday(nextVal);
 
         const savedCards = parseInt(localStorage.getItem(`cards-flipped-${username}-${todayStr}`) || '0', 10);
-        setCardsFlippedToday(savedCards);
+        setCardsFlippedToday(prev => (prev === savedCards ? prev : savedCards));
       }
     }, 1000);
 
@@ -238,29 +245,33 @@ export default function StudyPage() {
     if (e) e.stopPropagation();
 
     if (playingAudioId === cardId) {
-      if (audioInstance) {
-        audioInstance.pause();
+      if (audioInstanceRef.current) {
+        audioInstanceRef.current.pause();
+        audioInstanceRef.current = null;
       }
       setPlayingAudioId(null);
       setAudioInstance(null);
       return;
     }
 
-    if (audioInstance) {
-      audioInstance.pause();
+    if (audioInstanceRef.current) {
+      audioInstanceRef.current.pause();
+      audioInstanceRef.current = null;
     }
 
     const audio = new Audio(audioUrl);
+    audioInstanceRef.current = audio;
     setAudioInstance(audio);
     setPlayingAudioId(cardId);
 
     audio.play().catch(err => {
-      // Failed to play audio
+      audioInstanceRef.current = null;
       setPlayingAudioId(null);
       setAudioInstance(null);
     });
 
     audio.onended = () => {
+      audioInstanceRef.current = null;
       setPlayingAudioId(null);
       setAudioInstance(null);
     };
@@ -271,16 +282,18 @@ export default function StudyPage() {
     if (currentCardIndex < cards.length - 1) {
       setStudyCardFlipped(initialFlippedState);
       setCurrentCardIndex(prev => prev + 1);
-      if (audioInstance) {
-        audioInstance.pause();
+      if (audioInstanceRef.current) {
+        audioInstanceRef.current.pause();
+        audioInstanceRef.current = null;
         setPlayingAudioId(null);
         setAudioInstance(null);
       }
     } else if (autoplayRepeat && cards.length > 0) {
       setStudyCardFlipped(initialFlippedState);
       setCurrentCardIndex(0);
-      if (audioInstance) {
-        audioInstance.pause();
+      if (audioInstanceRef.current) {
+        audioInstanceRef.current.pause();
+        audioInstanceRef.current = null;
         setPlayingAudioId(null);
         setAudioInstance(null);
       }
@@ -291,16 +304,18 @@ export default function StudyPage() {
     if (currentCardIndex > 0) {
       setStudyCardFlipped(initialFlippedState);
       setCurrentCardIndex(prev => prev - 1);
-      if (audioInstance) {
-        audioInstance.pause();
+      if (audioInstanceRef.current) {
+        audioInstanceRef.current.pause();
+        audioInstanceRef.current = null;
         setPlayingAudioId(null);
         setAudioInstance(null);
       }
     } else if (autoplayRepeat && cards.length > 0) {
       setStudyCardFlipped(initialFlippedState);
       setCurrentCardIndex(cards.length - 1);
-      if (audioInstance) {
-        audioInstance.pause();
+      if (audioInstanceRef.current) {
+        audioInstanceRef.current.pause();
+        audioInstanceRef.current = null;
         setPlayingAudioId(null);
         setAudioInstance(null);
       }
@@ -405,11 +420,17 @@ export default function StudyPage() {
           </div>
 
           {mode === 'concentration' ? (
-            <ConcentrationGame deck={activeDeck} cards={cards} />
+            <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', margin: '4rem 0' }}><span className="spinner" style={{ width: '40px', height: '40px' }} /></div>}>
+              <ConcentrationGame deck={activeDeck} cards={cards} />
+            </Suspense>
           ) : mode === 'asteroid' ? (
-            <AsteroidDefenderGame deck={activeDeck} cards={cards} />
+            <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', margin: '4rem 0' }}><span className="spinner" style={{ width: '40px', height: '40px' }} /></div>}>
+              <AsteroidDefenderGame deck={activeDeck} cards={cards} />
+            </Suspense>
           ) : mode === 'hotpotato' ? (
-            <HotPotatoGame deck={activeDeck} cards={cards} roomId={searchParams.get('roomId')} onBackToDeck={() => navigate(`/decks/${deckId}`)} />
+            <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', margin: '4rem 0' }}><span className="spinner" style={{ width: '40px', height: '40px' }} /></div>}>
+              <HotPotatoGame deck={activeDeck} cards={cards} roomId={searchParams.get('roomId')} onBackToDeck={handleBackToDeck} />
+            </Suspense>
           ) : (
             <>
               <div className="study-view__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-2)' }}>

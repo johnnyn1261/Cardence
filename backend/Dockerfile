@@ -50,5 +50,5 @@ EXPOSE 8080
 # WHY ENTRYPOINT over CMD: ENTRYPOINT makes this image behave like a single-
 # purpose executable. Extra JVM flags can still be appended via CMD or docker
 # run arguments (e.g., -Xmx512m).
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-XX:+ExitOnOutOfMemoryError", "-jar", "app.jar"]
 

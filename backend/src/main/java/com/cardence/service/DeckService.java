@@ -5,6 +5,7 @@ import com.cardence.dto.DeckResponse;
 import com.cardence.model.Collection;
 import com.cardence.model.Deck;
 import com.cardence.model.User;
+import com.cardence.repository.CardRepository;
 import com.cardence.repository.CollectionRepository;
 import com.cardence.repository.CollectionShareRepository;
 import com.cardence.repository.DeckRepository;
@@ -12,6 +13,8 @@ import com.cardence.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -21,16 +24,19 @@ import java.util.stream.Collectors;
 public class DeckService {
 
     private final DeckRepository deckRepository;
+    private final CardRepository cardRepository;
     private final UserRepository userRepository;
     private final CollectionRepository collectionRepository;
     private final CollectionShareRepository collectionShareRepository;
     private final NotificationService notificationService;
     private final CollectionService collectionService;
 
-    public DeckService(DeckRepository deckRepository, UserRepository userRepository, 
-                       CollectionRepository collectionRepository, CollectionShareRepository collectionShareRepository,
+    public DeckService(DeckRepository deckRepository, CardRepository cardRepository,
+                       UserRepository userRepository, CollectionRepository collectionRepository,
+                       CollectionShareRepository collectionShareRepository,
                        NotificationService notificationService, CollectionService collectionService) {
         this.deckRepository = deckRepository;
+        this.cardRepository = cardRepository;
         this.userRepository = userRepository;
         this.collectionRepository = collectionRepository;
         this.collectionShareRepository = collectionShareRepository;
@@ -45,6 +51,7 @@ public class DeckService {
         return collectionShareRepository.existsByCollectionAndSharedWithAndStatus(collection, user, "ACCEPTED");
     }
 
+    @Transactional(readOnly = true)
     public List<DeckResponse> getUserDecks(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -55,9 +62,22 @@ public class DeckService {
         List<Deck> allDecks = new java.util.ArrayList<>(ownedDecks);
         allDecks.addAll(sharedDecks);
 
-        return allDecks.stream()
+        List<Deck> distinctDecks = allDecks.stream()
                 .distinct()
-                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+
+        if (distinctDecks.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<Long> deckIds = distinctDecks.stream().map(Deck::getId).collect(Collectors.toList());
+        Map<Long, Integer> cardCounts = new HashMap<>();
+        for (Object[] row : cardRepository.countCardsByDeckIds(deckIds)) {
+            cardCounts.put((Long) row[0], ((Number) row[1]).intValue());
+        }
+
+        return distinctDecks.stream()
+                .map(d -> mapToResponse(d, cardCounts.getOrDefault(d.getId(), 0)))
                 .collect(Collectors.toList());
     }
 
@@ -91,7 +111,7 @@ public class DeckService {
             ));
         }
 
-        return mapToResponse(savedDeck);
+        return mapToResponse(savedDeck, 0);
     }
 
     public DeckResponse updateDeck(String username, Long deckId, DeckRequest request) {
@@ -137,7 +157,7 @@ public class DeckService {
             ));
         }
 
-        return mapToResponse(savedDeck);
+        return mapToResponse(savedDeck, (int) cardRepository.countByDeckId(savedDeck.getId()));
     }
 
     public void deleteDeck(String username, Long deckId) {
@@ -173,6 +193,7 @@ public class DeckService {
         }
     }
 
+    @Transactional(readOnly = true)
     public DeckResponse getDeck(String username, Long deckId) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -187,7 +208,7 @@ public class DeckService {
             throw new IllegalStateException("Access denied");
         }
 
-        return mapToResponse(deck);
+        return mapToResponse(deck, (int) cardRepository.countByDeckId(deck.getId()));
     }
 
     public DeckResponse toggleFavorite(String username, Long deckId) {
@@ -206,17 +227,17 @@ public class DeckService {
 
         deck.setFavorite(!deck.isFavorite());
         Deck saved = deckRepository.save(deck);
-        return mapToResponse(saved);
+        return mapToResponse(saved, (int) cardRepository.countByDeckId(saved.getId()));
     }
 
-    private DeckResponse mapToResponse(Deck deck) {
+    private DeckResponse mapToResponse(Deck deck, int cardCount) {
         return new DeckResponse(
                 deck.getId(),
                 deck.getTitle(),
                 deck.getDescription(),
                 deck.isPublic(),
                 deck.getOwner().getUsername(),
-                deck.getCards() != null ? deck.getCards().size() : 0,
+                cardCount,
                 deck.getCollection() != null ? deck.getCollection().getId() : null,
                 deck.getCollection() != null ? deck.getCollection().getName() : null,
                 deck.isFavorite(),

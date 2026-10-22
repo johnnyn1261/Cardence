@@ -31,6 +31,7 @@ public class AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthenticationManager authenticationManager;
     private final String googleClientId;
+    private final GoogleIdTokenVerifier googleIdTokenVerifier;
 
     public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder,
                        JwtTokenProvider jwtTokenProvider, AuthenticationManager authenticationManager,
@@ -40,6 +41,13 @@ public class AuthService {
         this.jwtTokenProvider = jwtTokenProvider;
         this.authenticationManager = authenticationManager;
         this.googleClientId = googleClientId;
+        if (googleClientId != null && !googleClientId.trim().isEmpty()) {
+            this.googleIdTokenVerifier = new GoogleIdTokenVerifier.Builder(new NetHttpTransport(), new GsonFactory())
+                    .setAudience(Collections.singletonList(googleClientId))
+                    .build();
+        } else {
+            this.googleIdTokenVerifier = null;
+        }
     }
 
     public AuthResponse register(RegisterRequest request) {
@@ -138,16 +146,12 @@ public class AuthService {
     }
 
     public AuthResponse loginOrRegisterGoogle(String idTokenString) {
-        if (googleClientId == null || googleClientId.trim().isEmpty()) {
+        if (googleIdTokenVerifier == null) {
             throw new IllegalArgumentException("Google Sign-In is not configured on the server");
         }
 
         try {
-            GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(new NetHttpTransport(), new GsonFactory())
-                    .setAudience(Collections.singletonList(googleClientId))
-                    .build();
-
-            GoogleIdToken idToken = verifier.verify(idTokenString);
+            GoogleIdToken idToken = googleIdTokenVerifier.verify(idTokenString);
             if (idToken == null) {
                 throw new IllegalArgumentException("Invalid Google ID token");
             }
@@ -199,4 +203,3 @@ public class AuthService {
         }
     }
 }
-

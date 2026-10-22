@@ -1,19 +1,18 @@
-import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect, lazy, Suspense } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
-import LandingPage from './pages/LandingPage';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import DashboardPage from './pages/DashboardPage';
-import CollectionDetailPage from './pages/CollectionDetailPage';
-import DeckDetailPage from './pages/DeckDetailPage';
-import StudyPage from './pages/StudyPage';
-import SettingsPage from './pages/SettingsPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
 
-import { useLocation } from 'react-router-dom';
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const CollectionDetailPage = lazy(() => import('./pages/CollectionDetailPage'));
+const DeckDetailPage = lazy(() => import('./pages/DeckDetailPage'));
+const StudyPage = lazy(() => import('./pages/StudyPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 
 function PublicRoute({ children }) {
   const { user, loading } = useAuth();
@@ -80,33 +79,35 @@ function App() {
         <AuthProvider>
           <ToastProvider>
             <ThemeManager>
-              <Routes>
-                <Route path="/" element={
-                  <PublicRoute><LandingPage /></PublicRoute>
-                } />
-                <Route path="/login" element={
-                  <PublicRoute><Login /></PublicRoute>
-                } />
-                <Route path="/register" element={
-                  <PublicRoute><Register /></PublicRoute>
-                } />
-                <Route path="/dashboard" element={
-                  <ProtectedRoute><DashboardPage /></ProtectedRoute>
-                } />
-                <Route path="/collections/:collectionId" element={
-                  <ProtectedRoute><CollectionDetailPage /></ProtectedRoute>
-                } />
-                <Route path="/decks/:deckId" element={
-                  <ProtectedRoute><DeckDetailPage /></ProtectedRoute>
-                } />
-                <Route path="/decks/:deckId/study" element={
-                  <ProtectedRoute><StudyPage /></ProtectedRoute>
-                } />
-                <Route path="/settings" element={
-                  <ProtectedRoute><SettingsPage /></ProtectedRoute>
-                } />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
+              <Suspense fallback={null}>
+                <Routes>
+                  <Route path="/" element={
+                    <PublicRoute><LandingPage /></PublicRoute>
+                  } />
+                  <Route path="/login" element={
+                    <PublicRoute><Login /></PublicRoute>
+                  } />
+                  <Route path="/register" element={
+                    <PublicRoute><Register /></PublicRoute>
+                  } />
+                  <Route path="/dashboard" element={
+                    <ProtectedRoute><DashboardPage /></ProtectedRoute>
+                  } />
+                  <Route path="/collections/:collectionId" element={
+                    <ProtectedRoute><CollectionDetailPage /></ProtectedRoute>
+                  } />
+                  <Route path="/decks/:deckId" element={
+                    <ProtectedRoute><DeckDetailPage /></ProtectedRoute>
+                  } />
+                  <Route path="/decks/:deckId/study" element={
+                    <ProtectedRoute><StudyPage /></ProtectedRoute>
+                  } />
+                  <Route path="/settings" element={
+                    <ProtectedRoute><SettingsPage /></ProtectedRoute>
+                  } />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Suspense>
             </ThemeManager>
           </ToastProvider>
         </AuthProvider>
@@ -116,4 +117,3 @@ function App() {
 }
 
 export default App;
-

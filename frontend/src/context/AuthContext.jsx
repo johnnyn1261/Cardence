@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 
 const AuthContext = createContext(null);
 
@@ -99,8 +99,13 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
+  const contextValue = useMemo(
+    () => ({ user, loading, login, register, logout, updateProfile, loginWithGoogle }),
+    [user, loading, login, register, logout, updateProfile, loginWithGoogle]
+  );
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile, loginWithGoogle }}>
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );

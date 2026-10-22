@@ -92,7 +92,7 @@ export default function HotPotatoGame({ deck, cards, roomId: propRoomId, initial
     window.addEventListener('hot-potato-game-over', handleRoomUpdate);
     window.addEventListener('hot-potato-disconnected', handleDisconnected);
 
-    // Backup polling loop every 1 second
+    // Backup polling loop every 3 seconds
     const interval = setInterval(async () => {
       try {
         const updated = await apiFetch(`/hot-potato/${activeRoomId}`);
@@ -100,7 +100,7 @@ export default function HotPotatoGame({ deck, cards, roomId: propRoomId, initial
       } catch (err) {
         // Ignored fallback poll error
       }
-    }, 1000);
+    }, 3000);
 
     return () => {
       window.removeEventListener('hot-potato-room-update', handleRoomUpdate);

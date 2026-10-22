@@ -68,6 +68,20 @@ public class CardController {
         }
     }
 
+    @PutMapping("/decks/{deckId}/cards/reorder")
+    public ResponseEntity<?> reorderCards(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @PathVariable Long deckId,
+            @RequestBody List<Long> orderedCardIds
+    ) {
+        try {
+            cardService.reorderCards(userDetails.getUsername(), deckId, orderedCardIds);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
     @DeleteMapping("/cards/{cardId}")
     public ResponseEntity<?> deleteCard(
             @AuthenticationPrincipal UserDetails userDetails,

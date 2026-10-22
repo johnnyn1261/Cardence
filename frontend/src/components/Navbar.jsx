@@ -377,22 +377,55 @@ export default function Navbar() {
     setAvatarError(false);
   }, [user?.avatar]);
 
-  // Fetch collections and decks for search index on mount
-  useEffect(() => {
-    if (user) {
-      apiFetch('/collections')
-        .then(data => setCollections(data))
-        .catch(err => { /* Failed to fetch collections */ });
+  const searchCardsLoadedForDecksRef = useRef('');
 
-      apiFetch('/decks')
-        .then(data => setDecks(data))
-        .catch(err => { /* Failed to fetch decks */ });
+  // Fetch collections and decks for search index lazily when search is focused or on shared updates
+  const loadSearchMetadata = async () => {
+    if (!user) return;
+    try {
+      const [colsData, decksData] = await Promise.all([
+        apiFetch('/collections'),
+        apiFetch('/decks')
+      ]);
+      setCollections(colsData);
+      setDecks(decksData);
+    } catch (err) {
+      // Failed to fetch search metadata
     }
-  }, [user, location.pathname]); // refetch when user or path changes to keep search data updated
+  };
 
-  // Pre-fetch all cards for global search when decks are loaded
   useEffect(() => {
+    if (!user) {
+      setCollections([]);
+      setDecks([]);
+      setGlobalCards([]);
+      searchCardsLoadedForDecksRef.current = '';
+      return;
+    }
+    const handleSharedUpdate = () => {
+      searchCardsLoadedForDecksRef.current = '';
+      if (searchFocused) {
+        loadSearchMetadata();
+      }
+    };
+    window.addEventListener('shared-collection-updated', handleSharedUpdate);
+    return () => window.removeEventListener('shared-collection-updated', handleSharedUpdate);
+  }, [user, searchFocused]);
+
+  useEffect(() => {
+    if (user && searchFocused) {
+      loadSearchMetadata();
+    }
+  }, [user, searchFocused]);
+
+  // Pre-fetch all cards for global search only when user is actively using the search bar
+  useEffect(() => {
+    if (!searchFocused) return;
     if (decks.length > 0) {
+      const decksSignature = decks.map(d => `${d.id}:${d.cardCount}:${d.updatedAt}`).join('|');
+      if (searchCardsLoadedForDecksRef.current === decksSignature) return;
+      searchCardsLoadedForDecksRef.current = decksSignature;
+
       const fetchAllCards = async () => {
         try {
           const promises = decks.map(d =>
@@ -413,7 +446,7 @@ export default function Navbar() {
     } else {
       setGlobalCards([]);
     }
-  }, [decks]);
+  }, [decks, searchFocused]);
 
   // Click outside listener for dropdown
   useEffect(() => {

@@ -16,6 +16,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class StudyService {
@@ -78,9 +80,9 @@ public class StudyService {
             return 0;
         }
 
-        List<LocalDate> studyDates = dbDates.stream()
+        Set<LocalDate> studyDates = dbDates.stream()
                 .map(java.sql.Date::toLocalDate)
-                .toList();
+                .collect(Collectors.toSet());
 
         LocalDate today = LocalDate.now();
         LocalDate yesterday = today.minusDays(1);

@@ -39,6 +39,7 @@ public class FriendshipService {
         this.collectionShareRepository = collectionShareRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<FriendResponse> getFriends(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -59,6 +60,7 @@ public class FriendshipService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<FriendResponse> getPendingRequests(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -223,10 +225,12 @@ public class FriendshipService {
         notificationService.sendNotification(otherUser.getUsername(), "FRIEND_RELATION_REMOVED", Map.of("friendshipId", friendshipId));
     }
 
+    @Transactional(readOnly = true)
     public List<FriendResponse> searchUsers(String currentUsername, String query) {
         return searchUsers(currentUsername, query, 20);
     }
 
+    @Transactional(readOnly = true)
     public List<FriendResponse> searchUsers(String currentUsername, String query, int limit) {
         User currentUser = userRepository.findByUsername(currentUsername)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));

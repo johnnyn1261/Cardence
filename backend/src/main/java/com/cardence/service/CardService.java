@@ -48,6 +48,7 @@ public class CardService {
         this.collectionService = collectionService;
     }
 
+    @Transactional(readOnly = true)
     public List<CardResponse> getDeckCards(String username, Long deckId) {
         verifyDeckAccess(username, deckId);
         return cardRepository.findByDeckIdOrderByPositionAsc(deckId)
@@ -57,7 +58,9 @@ public class CardService {
     }
 
     public CardResponse createCard(String username, Long deckId, CardRequest request) {
-        Deck deck = verifyDeckAccess(username, deckId);
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Deck deck = verifyDeckAccessForUser(user, deckId);
         
         Card card = new Card(deck, request.frontText(), request.backText(), request.position());
         if (request.audioKey() != null && !request.audioKey().trim().isEmpty()) {
@@ -66,7 +69,7 @@ public class CardService {
 
         Card savedCard = cardRepository.save(card);
         
-        notifyCollectionCollaborators(username, deck, "added card \"" + savedCard.getFrontText() + "\" to deck \"" + deck.getTitle() + "\"", savedCard.getFrontText());
+        notifyCollectionCollaborators(user, deck, "added card \"" + savedCard.getFrontText() + "\" to deck \"" + deck.getTitle() + "\"", savedCard.getFrontText());
 
         return mapToResponse(savedCard);
     }
@@ -75,12 +78,20 @@ public class CardService {
         Card card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new IllegalArgumentException("Card not found"));
         
-        Deck deck = verifyDeckAccess(username, card.getDeck().getId());
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Deck deck = verifyDeckAccessForUser(user, card.getDeck().getId());
+
+        boolean contentChanged = !card.getFrontText().equals(request.frontText()) ||
+                !card.getBackText().equals(request.backText()) ||
+                (request.audioKey() != null && !request.audioKey().equals(card.getAudioKey() != null ? card.getAudioKey() : ""));
 
         card.setFrontText(request.frontText());
         card.setBackText(request.backText());
         card.setPosition(request.position());
-        card.setUpdatedAt(Instant.now());
+        if (contentChanged) {
+            card.setUpdatedAt(Instant.now());
+        }
 
         if (request.audioKey() != null && !request.audioKey().equals(card.getAudioKey())) {
             if (card.getAudioKey() != null) {
@@ -95,16 +106,42 @@ public class CardService {
 
         Card updatedCard = cardRepository.save(card);
 
-        notifyCollectionCollaborators(username, deck, "updated card \"" + updatedCard.getFrontText() + "\" in deck \"" + deck.getTitle() + "\"", updatedCard.getFrontText());
+        if (contentChanged) {
+            notifyCollectionCollaborators(user, deck, "updated card \"" + updatedCard.getFrontText() + "\" in deck \"" + deck.getTitle() + "\"", updatedCard.getFrontText());
+        }
 
         return mapToResponse(updatedCard);
+    }
+
+    public void reorderCards(String username, Long deckId, List<Long> orderedCardIds) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        verifyDeckAccessForUser(user, deckId);
+
+        if (orderedCardIds == null || orderedCardIds.isEmpty()) {
+            return;
+        }
+
+        List<Card> deckCards = cardRepository.findByDeckIdOrderByPositionAsc(deckId);
+        Map<Long, Card> cardMap = deckCards.stream()
+                .collect(Collectors.toMap(Card::getId, c -> c));
+
+        for (int i = 0; i < orderedCardIds.size(); i++) {
+            Card card = cardMap.get(orderedCardIds.get(i));
+            if (card != null && card.getPosition() != i) {
+                card.setPosition(i);
+            }
+        }
+        cardRepository.saveAll(deckCards);
     }
 
     public void deleteCard(String username, Long cardId) {
         Card card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new IllegalArgumentException("Card not found"));
         
-        Deck deck = verifyDeckAccess(username, card.getDeck().getId());
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Deck deck = verifyDeckAccessForUser(user, card.getDeck().getId());
 
         if (card.getAudioKey() != null) {
             try {
@@ -116,14 +153,15 @@ public class CardService {
 
         cardRepository.delete(card);
 
-        notifyCollectionCollaborators(username, deck, "deleted card \"" + card.getFrontText() + "\" from deck \"" + deck.getTitle() + "\"", card.getFrontText());
+        notifyCollectionCollaborators(user, deck, "deleted card \"" + card.getFrontText() + "\" from deck \"" + deck.getTitle() + "\"", card.getFrontText());
     }
 
+    @Transactional(readOnly = true)
     public PresignedUrlResponse generateAudioUploadUrl(String username, Long deckId) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         
-        Deck deck = verifyDeckAccess(username, deckId);
+        verifyDeckAccessForUser(user, deckId);
 
         String uuid = UUID.randomUUID().toString();
         String objectKey = String.format("user_%d/deck_%d/%s.webm", user.getId(), deckId, uuid);
@@ -136,7 +174,10 @@ public class CardService {
     private Deck verifyDeckAccess(String username, Long deckId) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        
+        return verifyDeckAccessForUser(user, deckId);
+    }
+
+    private Deck verifyDeckAccessForUser(User user, Long deckId) {
         Deck deck = deckRepository.findById(deckId)
                 .orElseThrow(() -> new IllegalArgumentException("Deck not found"));
 
@@ -150,10 +191,8 @@ public class CardService {
         return deck;
     }
 
-    private void notifyCollectionCollaborators(String username, Deck deck, String action, String cardFront) {
+    private void notifyCollectionCollaborators(User user, Deck deck, String action, String cardFront) {
         if (deck.getCollection() != null) {
-            User user = userRepository.findByUsername(username)
-                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
             collectionService.notifyCollaborators(deck.getCollection(), user, "SHARED_COLLECTION_UPDATED", Map.of(
                     "collectionId", deck.getCollection().getId(),
                     "collectionName", deck.getCollection().getName(),

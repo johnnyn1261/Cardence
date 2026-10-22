@@ -7,7 +7,6 @@ import Footer from '../components/Footer';
 import ConfirmModal, { useConfirmDialog } from '../components/ConfirmModal';
 import { slugify, formatDuration } from '../utils/formatters';
 import HotPotatoLobbyModal from '../components/HotPotatoLobbyModal';
-import HotPotatoGame from '../components/HotPotatoGame';
 
 export default function DeckDetailPage() {
   const { deckId: urlDeckId } = useParams();
@@ -62,6 +61,7 @@ export default function DeckDetailPage() {
   // Audio Playback
   const [playingAudioId, setPlayingAudioId] = useState(null);
   const [audioInstance, setAudioInstance] = useState(null);
+  const audioInstanceRef = useRef(null);
 
   // Card Modal
   const [cardModalOpen, setCardModalOpen] = useState(false);
@@ -156,8 +156,9 @@ export default function DeckDetailPage() {
 
     return () => {
       window.removeEventListener('shared-collection-updated', handleSharedUpdate);
-      if (audioInstance) {
-        audioInstance.pause();
+      if (audioInstanceRef.current) {
+        audioInstanceRef.current.pause();
+        audioInstanceRef.current = null;
       }
       if (durationIntervalRef.current) {
         clearInterval(durationIntervalRef.current);
@@ -239,22 +240,12 @@ export default function DeckDetailPage() {
 
   const saveCardOrderToDb = async (updatedCards) => {
     try {
-      const promises = updatedCards.map((card, idx) => {
-        return apiFetch(`/cards/${card.id}`, {
-          method: 'PUT',
-          body: JSON.stringify({
-            frontText: card.frontText,
-            backText: card.backText,
-            audioKey: card.audioKey || "",
-            position: idx
-          })
-        });
+      await apiFetch(`/decks/${deckId}/cards/reorder`, {
+        method: 'PUT',
+        body: JSON.stringify(updatedCards.map(c => c.id))
       });
-      await Promise.all(promises);
     } catch (err) {
-      // console.error('Failed to save reordered cards:', err);
       showToast('Failed to save card positions: ' + err.message);
-      // Re-fetch card order on error
       fetchCards();
     }
   };
@@ -548,6 +539,9 @@ export default function DeckDetailPage() {
       clearInterval(durationIntervalRef.current);
       durationIntervalRef.current = null;
     }
+    if (localAudioUrl) {
+      URL.revokeObjectURL(localAudioUrl);
+    }
     setAudioBlob(null);
     setLocalAudioUrl(null);
     setCardAudioKey(""); // reset key on edit
@@ -639,40 +633,48 @@ export default function DeckDetailPage() {
     if (e) e.stopPropagation();
 
     if (playingAudioId === cardId) {
-      if (audioInstance) {
-        audioInstance.pause();
+      if (audioInstanceRef.current) {
+        audioInstanceRef.current.pause();
+        audioInstanceRef.current = null;
       }
       setPlayingAudioId(null);
       setAudioInstance(null);
       return;
     }
 
-    if (audioInstance) {
-      audioInstance.pause();
+    if (audioInstanceRef.current) {
+      audioInstanceRef.current.pause();
+      audioInstanceRef.current = null;
     }
 
     const audio = new Audio(audioUrl);
+    audioInstanceRef.current = audio;
     setAudioInstance(audio);
     setPlayingAudioId(cardId);
 
     audio.play().catch(err => {
-      // console.error('Failed to play audio:', err);
+      audioInstanceRef.current = null;
       setPlayingAudioId(null);
       setAudioInstance(null);
     });
 
     audio.onended = () => {
+      audioInstanceRef.current = null;
       setPlayingAudioId(null);
       setAudioInstance(null);
     };
   };
 
-  const sortedCards = useMemo(() => getSortedCards(cards, activeSort), [cards, activeSort]);
+  const flippedCardSet = useMemo(() => new Set(flippedCardIds), [flippedCardIds]);
 
-  const filteredDeckCards = useMemo(() => cards.filter(card =>
-    (card.frontText || '').toLowerCase().includes(deckFilterQuery.toLowerCase()) ||
-    (card.backText || '').toLowerCase().includes(deckFilterQuery.toLowerCase())
-  ), [cards, deckFilterQuery]);
+  const filteredDeckCards = useMemo(() => {
+    const q = deckFilterQuery.trim().toLowerCase();
+    if (!q) return cards;
+    return cards.filter(card =>
+      (card.frontText || '').toLowerCase().includes(q) ||
+      (card.backText || '').toLowerCase().includes(q)
+    );
+  }, [cards, deckFilterQuery]);
 
   return (
     <div className="dashboard">
@@ -859,7 +861,7 @@ export default function DeckDetailPage() {
               ) : (
                 <div className={`flashcards-grid ${showBothSides ? 'flashcards-grid--both-sides' : ''} ${draggedIndex !== null ? 'flashcards-grid--dragging' : ''}`}>
                   {filteredDeckCards.map((card, index) => {
-                    const isFlipped = flippedCardIds.includes(card.id);
+                    const isFlipped = flippedCardSet.has(card.id);
                     return (
                       <div
                         id={`card-wrapper-${card.id}`}

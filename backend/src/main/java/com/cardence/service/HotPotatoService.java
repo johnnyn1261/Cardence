@@ -30,6 +30,7 @@ public class HotPotatoService {
     private static final Logger log = LoggerFactory.getLogger(HotPotatoService.class);
 
     private final Map<String, HotPotatoSession> activeRooms = new ConcurrentHashMap<>();
+    private final Map<String, List<Card>> roomDeckCardsCache = new ConcurrentHashMap<>();
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(2);
 
     private final DeckRepository deckRepository;
@@ -62,7 +63,8 @@ public class HotPotatoService {
 
         List<CollectionShare> acceptedShares = collectionShareRepository.findByCollectionAndStatus(collection, "ACCEPTED");
         boolean isOwner = collection.getOwner().getId().equals(host.getId());
-        boolean hasAcceptedShare = collectionShareRepository.existsByCollectionAndSharedWithAndStatus(collection, host, "ACCEPTED");
+        boolean hasAcceptedShare = acceptedShares.stream()
+                .anyMatch(s -> s.getSharedWith().getId().equals(host.getId()));
 
         if (!isOwner && !hasAcceptedShare) {
             throw new IllegalArgumentException("You do not have access to this collection.");
@@ -173,6 +175,10 @@ public class HotPotatoService {
         if (session.getPlayers().size() < 2) {
             throw new IllegalStateException("Game requires at least 2 players to start.");
         }
+
+        // Cache deck cards for the duration of the game session
+        List<Card> deckCards = cardRepository.findByDeckIdOrderByPositionAsc(session.getDeckId());
+        roomDeckCardsCache.put(roomId, deckCards);
 
         // Set status to COUNTDOWN
         session.setStatus("COUNTDOWN");
@@ -309,6 +315,7 @@ public class HotPotatoService {
 
         activeRooms.remove(session.getRoomId());
         roomHeartbeats.remove(session.getRoomId());
+        roomDeckCardsCache.remove(session.getRoomId());
         log.info("Hot Potato room '{}' disbanded by host.", session.getRoomId());
     }
 
@@ -327,6 +334,7 @@ public class HotPotatoService {
 
         activeRooms.remove(session.getRoomId());
         roomHeartbeats.remove(session.getRoomId());
+        roomDeckCardsCache.remove(session.getRoomId());
         log.info("Hot Potato room '{}' aborted because player '{}' disconnected.", session.getRoomId(), departedUsername);
     }
 
@@ -352,7 +360,10 @@ public class HotPotatoService {
     }
 
     private void generateNextCard(HotPotatoSession session) {
-        List<Card> deckCards = cardRepository.findByDeckIdOrderByPositionAsc(session.getDeckId());
+        List<Card> deckCards = roomDeckCardsCache.computeIfAbsent(
+                session.getRoomId(),
+                k -> cardRepository.findByDeckIdOrderByPositionAsc(session.getDeckId())
+        );
         if (deckCards.isEmpty()) return;
 
         Random rand = new Random();
@@ -429,6 +440,8 @@ public class HotPotatoService {
                             p.setExploded(true);
                         }
                     }
+
+                    roomDeckCardsCache.remove(session.getRoomId());
 
                     log.info("Hot Potato room '{}' finished! Exploded player: '{}', Team score: {}",
                             session.getRoomId(), session.getCurrentPotatoHolder(), session.getTeamScore());

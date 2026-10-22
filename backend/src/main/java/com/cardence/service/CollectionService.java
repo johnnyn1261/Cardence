@@ -8,13 +8,17 @@ import com.cardence.model.Collection;
 import com.cardence.model.CollectionShare;
 import com.cardence.model.Deck;
 import com.cardence.model.User;
+import com.cardence.repository.CardRepository;
 import com.cardence.repository.CollectionRepository;
 import com.cardence.repository.CollectionShareRepository;
+import com.cardence.repository.DeckRepository;
 import com.cardence.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -24,13 +28,18 @@ import java.util.stream.Collectors;
 public class CollectionService {
 
     private final CollectionRepository collectionRepository;
+    private final DeckRepository deckRepository;
+    private final CardRepository cardRepository;
     private final UserRepository userRepository;
     private final CollectionShareRepository collectionShareRepository;
     private final NotificationService notificationService;
 
-    public CollectionService(CollectionRepository collectionRepository, UserRepository userRepository,
+    public CollectionService(CollectionRepository collectionRepository, DeckRepository deckRepository,
+                             CardRepository cardRepository, UserRepository userRepository,
                              CollectionShareRepository collectionShareRepository, NotificationService notificationService) {
         this.collectionRepository = collectionRepository;
+        this.deckRepository = deckRepository;
+        this.cardRepository = cardRepository;
         this.userRepository = userRepository;
         this.collectionShareRepository = collectionShareRepository;
         this.notificationService = notificationService;
@@ -43,6 +52,7 @@ public class CollectionService {
         return collectionShareRepository.existsByCollectionAndSharedWithAndStatus(collection, user, "ACCEPTED");
     }
 
+    @Transactional(readOnly = true)
     public List<CollectionResponse> getUserCollections(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -54,9 +64,32 @@ public class CollectionService {
         List<Collection> allCollections = new ArrayList<>(owned);
         allCollections.addAll(shared);
         
-        return allCollections.stream()
+        List<Collection> distinctCollections = allCollections.stream()
                 .distinct()
-                .map(c -> mapToResponse(c, user))
+                .collect(Collectors.toList());
+
+        if (distinctCollections.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<Long> collectionIds = distinctCollections.stream().map(Collection::getId).collect(Collectors.toList());
+        Map<Long, Integer> deckCounts = new HashMap<>();
+        for (Object[] row : deckRepository.countDecksByCollectionIds(collectionIds)) {
+            deckCounts.put((Long) row[0], ((Number) row[1]).intValue());
+        }
+
+        Map<Long, Integer> collaboratorCounts = new HashMap<>();
+        for (Object[] row : collectionShareRepository.countSharesByCollectionIdsAndStatus(collectionIds, "ACCEPTED")) {
+            collaboratorCounts.put((Long) row[0], ((Number) row[1]).intValue());
+        }
+
+        return distinctCollections.stream()
+                .map(c -> mapToResponseWithCounts(
+                        c,
+                        user,
+                        deckCounts.getOrDefault(c.getId(), 0),
+                        collaboratorCounts.getOrDefault(c.getId(), 0)
+                ))
                 .collect(Collectors.toList());
     }
 
@@ -66,7 +99,7 @@ public class CollectionService {
 
         Collection collection = new Collection(request.name(), request.description(), user);
         Collection saved = collectionRepository.save(collection);
-        return mapToResponse(saved, user);
+        return mapToResponseWithCounts(saved, user, 0, 0);
     }
 
     public CollectionResponse updateCollection(String username, Long collectionId, CollectionRequest request) {
@@ -113,6 +146,7 @@ public class CollectionService {
         collectionRepository.delete(collection);
     }
 
+    @Transactional(readOnly = true)
     public List<DeckResponse> getDecksInCollection(String username, Long collectionId) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -124,8 +158,19 @@ public class CollectionService {
             throw new IllegalStateException("Access denied to this collection");
         }
 
-        return collection.getDecks().stream()
-                .map(this::mapDeckToResponse)
+        List<Deck> decks = deckRepository.findByCollectionId(collectionId);
+        if (decks.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<Long> deckIds = decks.stream().map(Deck::getId).collect(Collectors.toList());
+        Map<Long, Integer> cardCounts = new HashMap<>();
+        for (Object[] row : cardRepository.countCardsByDeckIds(deckIds)) {
+            cardCounts.put((Long) row[0], ((Number) row[1]).intValue());
+        }
+
+        return decks.stream()
+                .map(d -> mapDeckToResponse(d, cardCounts.getOrDefault(d.getId(), 0)))
                 .collect(Collectors.toList());
     }
 
@@ -213,6 +258,7 @@ public class CollectionService {
         collectionShareRepository.delete(share);
     }
 
+    @Transactional(readOnly = true)
     public List<CollectionShareResponse> getCollaborators(String username, Long collectionId) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -227,6 +273,7 @@ public class CollectionService {
                 .stream().map(this::mapShareToResponse).collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<CollectionShareResponse> getPendingShares(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -247,16 +294,20 @@ public class CollectionService {
     }
 
     private CollectionResponse mapToResponse(Collection collection, User currentUser) {
-        boolean isOwner = collection.getOwner().getId().equals(currentUser.getId());
+        int deckCount = (int) deckRepository.countByCollectionId(collection.getId());
         List<CollectionShare> acceptedShares = collectionShareRepository.findByCollectionAndStatus(collection, "ACCEPTED");
-        boolean isShared = !acceptedShares.isEmpty();
-        int collaboratorCount = acceptedShares.size();
+        return mapToResponseWithCounts(collection, currentUser, deckCount, acceptedShares.size());
+    }
+
+    private CollectionResponse mapToResponseWithCounts(Collection collection, User currentUser, int deckCount, int collaboratorCount) {
+        boolean isOwner = collection.getOwner().getId().equals(currentUser.getId());
+        boolean isShared = collaboratorCount > 0;
 
         return new CollectionResponse(
                 collection.getId(),
                 collection.getName(),
                 collection.getDescription(),
-                collection.getDecks() != null ? collection.getDecks().size() : 0,
+                deckCount,
                 collection.isFavorite(),
                 collection.getCreatedAt(),
                 collection.getUpdatedAt(),
@@ -285,14 +336,14 @@ public class CollectionService {
         );
     }
 
-    private DeckResponse mapDeckToResponse(Deck deck) {
+    private DeckResponse mapDeckToResponse(Deck deck, int cardCount) {
         return new DeckResponse(
                 deck.getId(),
                 deck.getTitle(),
                 deck.getDescription(),
                 deck.isPublic(),
                 deck.getOwner().getUsername(),
-                deck.getCards() != null ? deck.getCards().size() : 0,
+                cardCount,
                 deck.getCollection() != null ? deck.getCollection().getId() : null,
                 deck.getCollection() != null ? deck.getCollection().getName() : null,
                 deck.isFavorite(),
