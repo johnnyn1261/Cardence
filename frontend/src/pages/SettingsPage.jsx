@@ -5,6 +5,16 @@ import { useToast } from '../context/ToastContext';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { getTodayDateString } from '../utils/formatters';
+import {
+  UploadIcon,
+  TrashIcon,
+  AlertTriangleIcon,
+  ClockIcon,
+  CardIcon,
+  SunIcon,
+  MoonIcon,
+  MonitorIcon
+} from '../components/Icons';
 
 export default function SettingsPage() {
   const { user, updateProfile } = useAuth();
@@ -341,7 +351,7 @@ export default function SettingsPage() {
                             Uploading...
                           </>
                         ) : (
-                          '📤 Choose File'
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><UploadIcon size={15} /> Choose File</span>
                         )}
                       </label>
                       <input
@@ -357,8 +367,9 @@ export default function SettingsPage() {
                           type="button"
                           className="avatar-settings__remove-btn"
                           onClick={() => setAvatar('')}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                         >
-                          🗑️ Remove Picture
+                          <TrashIcon size={15} /> Remove Picture
                         </button>
                       )}
                     </div>
@@ -505,8 +516,9 @@ export default function SettingsPage() {
               <div className="settings-form">
                 <h3 className="settings-form-heading">Daily Goal</h3>
 
-                <div className="settings-sec-notice">
-                  ⚠️ Changing either of these settings will reset your current daily goal
+                <div className="settings-sec-notice" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <AlertTriangleIcon size={16} />
+                  <span>Changing either of these settings will reset your current daily goal</span>
                 </div>
 
                 <div className="form-group">
@@ -517,14 +529,14 @@ export default function SettingsPage() {
                       className={`btn-preference-option ${dailyGoalType === 'time' ? 'active' : ''}`}
                       onClick={() => handleDailyGoalTypeChange('time')}
                     >
-                      ⏱️ Study Time
+                      <ClockIcon size={15} /> Study Time
                     </button>
                     <button
                       type="button"
                       className={`btn-preference-option ${dailyGoalType === 'cards' ? 'active' : ''}`}
                       onClick={() => handleDailyGoalTypeChange('cards')}
                     >
-                      🃏 Number of Cards
+                      <CardIcon size={15} /> Number of Cards
                     </button>
                   </div>
                 </div>
@@ -622,19 +634,19 @@ export default function SettingsPage() {
                       className={`btn-preference-option ${themeMode === 'light' ? 'active' : ''}`}
                       onClick={() => setThemeMode('light')}
                     >
-                      ☀️ Light
+                      <SunIcon size={15} /> Light
                     </button>
                     <button
                       className={`btn-preference-option ${themeMode === 'dark' ? 'active' : ''}`}
                       onClick={() => setThemeMode('dark')}
                     >
-                      🌙 Dark
+                      <MoonIcon size={15} /> Dark
                     </button>
                     <button
                       className={`btn-preference-option ${themeMode === 'system' ? 'active' : ''}`}
                       onClick={() => setThemeMode('system')}
                     >
-                      💻 System
+                      <MonitorIcon size={15} /> System
                     </button>
                   </div>
                 </div>
@@ -645,32 +657,32 @@ export default function SettingsPage() {
                     <button
                       className={`btn-color-dot color-teal-navy ${themeColor === 'teal-navy' ? 'active' : ''}`}
                       onClick={() => setThemeColor('teal-navy')}
-                      title="Teal Navy"
-                      style={{ backgroundColor: 'rgb(108, 187, 175)', height: '40px', borderRadius: 'var(--radius-md)', border: '2px solid transparent' }}
+                      title="Teal Studio"
+                      style={{ backgroundColor: '#52b7a5', height: '40px', borderRadius: 'var(--radius-md)', border: '2px solid transparent' }}
                     />
                     <button
                       className={`btn-color-dot color-blue ${themeColor === 'blue' ? 'active' : ''}`}
                       onClick={() => setThemeColor('blue')}
-                      title="Default Blue"
-                      style={{ backgroundColor: '#1976d2', height: '40px', borderRadius: 'var(--radius-md)', border: '2px solid transparent' }}
+                      title="Ocean Blue"
+                      style={{ backgroundColor: '#5b9cf5', height: '40px', borderRadius: 'var(--radius-md)', border: '2px solid transparent' }}
                     />
                     <button
                       className={`btn-color-dot color-purple ${themeColor === 'purple' ? 'active' : ''}`}
                       onClick={() => setThemeColor('purple')}
                       title="Amethyst Purple"
-                      style={{ backgroundColor: '#9c27b0', height: '40px', borderRadius: 'var(--radius-md)', border: '2px solid transparent' }}
+                      style={{ backgroundColor: '#a97cf8', height: '40px', borderRadius: 'var(--radius-md)', border: '2px solid transparent' }}
                     />
                     <button
                       className={`btn-color-dot color-green ${themeColor === 'green' ? 'active' : ''}`}
                       onClick={() => setThemeColor('green')}
-                      title="Emerald Green"
-                      style={{ backgroundColor: '#2e7d32', height: '40px', borderRadius: 'var(--radius-md)', border: '2px solid transparent' }}
+                      title="Forest Green"
+                      style={{ backgroundColor: '#57c278', height: '40px', borderRadius: 'var(--radius-md)', border: '2px solid transparent' }}
                     />
                     <button
                       className={`btn-color-dot color-orange ${themeColor === 'orange' ? 'active' : ''}`}
                       onClick={() => setThemeColor('orange')}
-                      title="Sunset Orange"
-                      style={{ backgroundColor: '#e65100', height: '40px', borderRadius: 'var(--radius-md)', border: '2px solid transparent' }}
+                      title="Warm Orange"
+                      style={{ backgroundColor: '#f2944b', height: '40px', borderRadius: 'var(--radius-md)', border: '2px solid transparent' }}
                     />
                     <button
                       className={`btn-color-dot color-hc ${themeColor === 'high-contrast' ? 'active' : ''}`}
@@ -691,28 +703,28 @@ export default function SettingsPage() {
                       onClick={() => setCardFont('sans')}
                       style={{ fontFamily: 'var(--font-family)', display: 'block', width: '100%', textAlign: 'left', padding: 'var(--space-2) var(--space-3)' }}
                     >
-                      Standard Sans-Serif (Roboto/Inter)
+                      Standard Sans-Serif (Plus Jakarta Sans)
                     </button>
                     <button
                       className={`btn-preference-option text-left ${cardFont === 'serif' ? 'active' : ''}`}
                       onClick={() => setCardFont('serif')}
-                      style={{ fontFamily: 'Georgia, serif', display: 'block', width: '100%', textAlign: 'left', padding: 'var(--space-2) var(--space-3)' }}
+                      style={{ fontFamily: 'Lora, Georgia, serif', display: 'block', width: '100%', textAlign: 'left', padding: 'var(--space-2) var(--space-3)' }}
                     >
-                      Classic Serif (Georgia/Playfair)
+                      Editorial Serif (Lora / Georgia)
                     </button>
                     <button
                       className={`btn-preference-option text-left ${cardFont === 'dyslexic' ? 'active' : ''}`}
                       onClick={() => setCardFont('dyslexic')}
                       style={{ fontFamily: '"Comic Sans MS", cursive', display: 'block', width: '100%', textAlign: 'left', padding: 'var(--space-2) var(--space-3)' }}
                     >
-                      Dyslexic-Friendly (Comic Sans/Accessible)
+                      Dyslexic-Friendly (Accessible)
                     </button>
                     <button
                       className={`btn-preference-option text-left ${cardFont === 'mono' ? 'active' : ''}`}
                       onClick={() => setCardFont('mono')}
-                      style={{ fontFamily: 'monospace', display: 'block', width: '100%', textAlign: 'left', padding: 'var(--space-2) var(--space-3)' }}
+                      style={{ fontFamily: 'var(--font-mono)', display: 'block', width: '100%', textAlign: 'left', padding: 'var(--space-2) var(--space-3)' }}
                     >
-                      Monospace (Fira Code/Courier)
+                      Monospace (JetBrains Mono)
                     </button>
                   </div>
                 </div>

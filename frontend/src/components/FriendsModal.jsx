@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useToast } from '../context/ToastContext';
 import ConfirmModal, { useConfirmDialog } from './ConfirmModal';
 import { isUrl } from '../utils/formatters';
+import { UsersIcon, PlusIcon } from './Icons';
 
 export default function FriendsModal({ onClose }) {
   const { showToast } = useToast();
@@ -219,7 +220,7 @@ export default function FriendsModal({ onClose }) {
     <div className="modal-overlay" onClick={onClose} style={{ zIndex: 1000 }}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '550px' }}>
         <div className="modal-card__header">
-          <h3>👥 Friends</h3>
+          <h3 style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><UsersIcon size={18} /> Friends</h3>
           <button type="button" className="modal-card__close" onClick={onClose}>×</button>
         </div>
 
@@ -372,8 +373,9 @@ export default function FriendsModal({ onClose }) {
                               type="button"
                               className="btn-friend-action btn-friend-action--primary"
                               onClick={() => handleSendRequest(u.userId)}
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                             >
-                              ➕ Add Friend
+                              <PlusIcon size={13} /> Add Friend
                             </button>
                           )}
                           {u.status === 'PENDING_SENT' && (

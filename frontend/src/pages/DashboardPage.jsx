@@ -8,6 +8,18 @@ import ShareCollectionModal from '../components/ShareCollectionModal';
 import Footer from '../components/Footer';
 import ConfirmModal, { useConfirmDialog } from '../components/ConfirmModal';
 import { slugify } from '../utils/formatters';
+import {
+  FolderIcon,
+  DeckIcon,
+  FlameIcon,
+  ClockIcon,
+  UsersIcon,
+  EditIcon,
+  TrashIcon,
+  LogOutIcon,
+  PlusIcon,
+  StarIcon
+} from '../components/Icons';
 
 const getHolidayGreeting = (date) => {
   const month = date.getMonth();
@@ -15,10 +27,10 @@ const getHolidayGreeting = (date) => {
   const dayOfWeek = date.getDay();
   const year = date.getFullYear();
 
-  if (month === 0 && day === 1) return "Happy New Year, {name}! 🎆";
-  if (month === 1 && day === 14) return "Happy Valentine's Day, {name}! 💖";
-  if (month === 2 && day === 8) return "Happy International Women's Day, {name}! ♀️✨";
-  if (month === 2 && day === 17) return "Happy St. Patrick's Day, {name}! 🍀";
+  if (month === 0 && day === 1) return "Happy New Year, {name}";
+  if (month === 1 && day === 14) return "Happy Valentine's Day, {name}";
+  if (month === 2 && day === 8) return "Happy International Women's Day, {name}";
+  if (month === 2 && day === 17) return "Happy St. Patrick's Day, {name}";
 
   let isEaster = false;
   if (year === 2026 && month === 3 && day === 5) isEaster = true;
@@ -26,21 +38,21 @@ const getHolidayGreeting = (date) => {
   else if (year === 2028 && month === 3 && day === 16) isEaster = true;
   else if (year === 2029 && month === 3 && day === 1) isEaster = true;
   else if (year === 2030 && month === 3 && day === 21) isEaster = true;
-  if (isEaster) return "Happy Easter, {name}! 🐣🐰";
+  if (isEaster) return "Happy Easter, {name}";
 
-  if (month === 3 && day === 22) return "Happy Earth Day, {name}! 🌍💚";
-  if (month === 4 && dayOfWeek === 0 && day >= 8 && day <= 14) return "Happy Mother's Day, {name}! 💐";
-  if (month === 4 && dayOfWeek === 1 && day >= 25 && day <= 31) return "Happy Memorial Day, {name}! 🇺🇸";
-  if (month === 5 && dayOfWeek === 0 && day >= 15 && day <= 21) return "Happy Father's Day, {name}! 👔";
-  if (month === 5 && day === 19) return "Happy Juneteenth, {name}! ❤️💛💚";
-  if (month === 6 && day === 4) return "Happy Fourth of July, {name}! 🇺🇸🎆";
-  if (month === 8 && dayOfWeek === 1 && day >= 1 && day <= 7) return "Happy Labor Day, {name}! 🛠️";
-  if (month === 9 && day === 31) return "Happy Halloween, {name}! 🎃👻";
-  if (month === 10 && day === 11) return "Happy Veterans Day, {name}! 🇺🇸";
-  if (month === 10 && dayOfWeek === 4 && day >= 22 && day <= 28) return "Happy Thanksgiving, {name}! 🦃🍂";
-  if (month === 11 && day === 24) return "Merry Christmas Eve, {name}! 🎄✨";
-  if (month === 11 && day === 25) return "Merry Christmas, {name}! 🎄🎁";
-  if (month === 11 && day === 31) return "Happy New Year's Eve, {name}! 🥳🥂";
+  if (month === 3 && day === 22) return "Happy Earth Day, {name}";
+  if (month === 4 && dayOfWeek === 0 && day >= 8 && day <= 14) return "Happy Mother's Day, {name}";
+  if (month === 4 && dayOfWeek === 1 && day >= 25 && day <= 31) return "Happy Memorial Day, {name}";
+  if (month === 5 && dayOfWeek === 0 && day >= 15 && day <= 21) return "Happy Father's Day, {name}";
+  if (month === 5 && day === 19) return "Happy Juneteenth, {name}";
+  if (month === 6 && day === 4) return "Happy Fourth of July, {name}";
+  if (month === 8 && dayOfWeek === 1 && day >= 1 && day <= 7) return "Happy Labor Day, {name}";
+  if (month === 9 && day === 31) return "Happy Halloween, {name}";
+  if (month === 10 && day === 11) return "Happy Veterans Day, {name}";
+  if (month === 10 && dayOfWeek === 4 && day >= 22 && day <= 28) return "Happy Thanksgiving, {name}";
+  if (month === 11 && day === 24) return "Merry Christmas Eve, {name}";
+  if (month === 11 && day === 25) return "Merry Christmas, {name}";
+  if (month === 11 && day === 31) return "Happy New Year's Eve, {name}";
 
   return null;
 };
@@ -96,53 +108,35 @@ export default function DashboardPage() {
     let timePool = [];
     if (hour >= 5 && hour < 12) {
       timePool = [
-        "Good morning, {name} 👋",
-        "Rise and shine, {name} 👋",
-        "Top of the morning to you, {name} 👋",
-        "Morning, {name} 👋",
-        "Hope your morning is off to a great start, {name} 👋"
+        "Good morning, {name}",
+        "Morning, {name}",
+        "Ready for a morning session, {name}?"
       ];
     } else if (hour >= 12 && hour < 17) {
       timePool = [
-        "Good afternoon, {name} 👋",
-        "Hope your day is going well, {name} 👋",
-        "Afternoon, {name} 👋",
-        "Happy mid-day study, {name} 👋",
-        "Hope you're having a productive afternoon, {name} 👋"
+        "Good afternoon, {name}",
+        "Afternoon, {name}",
+        "What are we reviewing today, {name}?"
       ];
     } else if (hour >= 17 && hour < 22) {
       timePool = [
-        "Good evening, {name} 👋",
-        "Evening, {name} 👋",
-        "Winding down with some study, {name}? 👋",
-        "Hope you had a great day today, {name} 👋"
+        "Good evening, {name}",
+        "Evening, {name}",
+        "Ready for an evening review, {name}?"
       ];
     } else {
       timePool = [
-        "Good night, {name} 👋",
-        "Late night study session, {name}? 👋",
-        "Night owl mode activated, {name} 👋",
-        "Burning the midnight oil, {name}? 👋"
+        "Late-night study session, {name}?",
+        "Good evening, {name}",
+        "Quiet hours, {name}"
       ];
     }
 
     const generalPool = [
-      "Welcome back, {name} 👋",
-      "Hey there, {name} 👋",
-      "Hello, {name} 👋",
-      "Salutations, {name} 👋",
-      "Great to see you, {name} 👋",
-      "How's it going, {name}? 👋",
-      "Hi, {name} 👋",
-      "Greetings, {name} 👋",
-      "Look who it is! {name} 👋",
-      "Back for more, {name}? 👋",
-      "Ready to study, {name}? 👋",
-      "Nice to see you again, {name} 👋",
-      "Hey, {name} 👋",
-      "A warm welcome to you, {name} 👋",
-      "Ready to learn something new, {name}? 👋",
-      "Hope you're having a wonderful day, {name} 👋"
+      "Welcome back, {name}",
+      "Good to see you, {name}",
+      "Ready when you are, {name}",
+      "Pick up where you left off, {name}"
     ];
 
     const fullPool = [...timePool, ...generalPool];
@@ -575,31 +569,31 @@ export default function DashboardPage() {
             })()}
           </div>
           <div className="dashboard__actions">
-            <button className="btn-accent" onClick={() => {
+            <button className="btn-accent btn-accent--secondary" onClick={() => {
               setFolderName('');
               setFolderDescription('');
               setError('');
               setEditingCollection(null);
               setFolderModalOpen(true);
             }}>
-              📁 Create Collection
+              <FolderIcon size={16} /> New Collection
             </button>
             <button className="btn-accent" onClick={openCreateDeckModal}>
-              🃏 Create Deck
+              <PlusIcon size={16} /> New Deck
             </button>
           </div>
         </div>
 
         <div className="dashboard__stats dashboard__analytics">
           <div className="stat-card analytics-card">
-            <div className="stat-card__icon">🔥</div>
+            <div className="stat-card__icon"><FlameIcon size={22} /></div>
             <div className="stat-card__info">
               <div className="stat-card__value">{analytics.currentStreak} {analytics.currentStreak === 1 ? 'day' : 'days'}</div>
               <div className="stat-card__label">Daily Streak</div>
             </div>
           </div>
           <div className="stat-card analytics-card">
-            <div className="stat-card__icon">⏱️</div>
+            <div className="stat-card__icon"><ClockIcon size={22} /></div>
             <div className="stat-card__info">
               <div className="stat-card__value">{analytics.totalStudyTimeMinutes || 0} {analytics.totalStudyTimeMinutes === 1 ? 'min' : 'mins'}</div>
               <div className="stat-card__label">Time Spent Studying</div>
@@ -609,20 +603,20 @@ export default function DashboardPage() {
 
         {collections.length === 0 && decks.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-state__icon">🎴</div>
+            <div className="empty-state__icon"><DeckIcon size={36} /></div>
             <h3 className="empty-state__title">No collections or decks yet</h3>
             <p className="empty-state__description">
-              Create a collection to organize your work or start by creating a standalone deck.
+              Create a collection to group related subjects, or start right away with a standalone deck.
             </p>
             <div style={{ display: 'flex', gap: 'var(--space-3)', justifyContent: 'center', marginTop: 'var(--space-4)' }}>
-              <button className="btn-accent" onClick={() => {
+              <button className="btn-accent btn-accent--secondary" onClick={() => {
                 setFolderName('');
                 setFolderDescription('');
                 setError('');
                 setEditingCollection(null);
                 setFolderModalOpen(true);
-              }}>📁 Create Collection</button>
-              <button className="btn-accent" onClick={openCreateDeckModal}>✨ Create First Deck</button>
+              }}><FolderIcon size={16} /> New Collection</button>
+              <button className="btn-accent" onClick={openCreateDeckModal}><PlusIcon size={16} /> Create First Deck</button>
             </div>
           </div>
         ) : (
@@ -630,7 +624,7 @@ export default function DashboardPage() {
             {ownedCollections.length > 0 && (
               <div className="dashboard__section">
                 <h3 className="section-title">Collections</h3>
-                <p className="section-subtitle">A Collection can contain one or more decks of flashcards</p>
+                <p className="section-subtitle">Group related flashcard decks into organized collections</p>
                 <div className="folders-grid">
                   {ownedCollections.map(folder => (
                     <div
@@ -644,27 +638,27 @@ export default function DashboardPage() {
                       onDrop={(e) => handleFolderDrop(e, folder.id)}
                     >
                       <div className="folder-card__icon-row">
-                        <span className="folder-card__icon">📁</span>
+                        <span className="folder-card__icon"><FolderIcon size={20} /></span>
                         <button
                           type="button"
                           className={`btn-favorite ${folder.isFavorite ? 'btn-favorite--active' : ''}`}
                           onClick={(e) => handleToggleCollectionFavorite(folder.id, e)}
                           title={folder.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
                         >
-                          {folder.isFavorite ? '★' : '☆'}
+                          <StarIcon size={16} filled={Boolean(folder.isFavorite)} />
                         </button>
                       </div>
                       <h4 className="folder-card__title">{folder.name}</h4>
                       <p className="folder-card__desc">{folder.description || 'No description provided.'}</p>
                       <div className="folder-card__footer">
-                        <span className="folder-card__count">{folder.deckCount || 0} decks</span>
+                        <span className="folder-card__count">{folder.deckCount || 0} {folder.deckCount === 1 ? 'deck' : 'decks'}</span>
                         <div className="folder-card__actions">
                           <button
                             className="btn-icon share-btn"
                             onClick={(e) => { e.stopPropagation(); setShareModalCollection(folder); }}
                             title="Share collection"
                           >
-                            👥
+                            <UsersIcon size={15} />
                             {folder.collaboratorCount > 0 && (
                               <span className="share-btn__badge" title={`${folder.collaboratorCount} collaborator(s)`}>
                                 {folder.collaboratorCount}
@@ -676,14 +670,14 @@ export default function DashboardPage() {
                             onClick={(e) => openEditFolderModal(folder, e)}
                             title="Edit collection"
                           >
-                            ✏️
+                            <EditIcon size={15} />
                           </button>
                           <button
                             className="btn-icon btn-icon--danger"
                             onClick={(e) => handleDeleteCollection(folder.id, e)}
                             title="Delete collection"
                           >
-                            🗑️
+                            <TrashIcon size={15} />
                           </button>
                         </div>
                       </div>
@@ -696,7 +690,7 @@ export default function DashboardPage() {
             {sharedCollections.length > 0 && (
               <div className="dashboard__section" style={{ marginTop: ownedCollections.length > 0 ? 'var(--space-8)' : '0' }}>
                 <h3 className="section-title shared-section-header">Shared With Me</h3>
-                <p className="section-subtitle">Collections shared with you by other users</p>
+                <p className="section-subtitle">Collections shared with you by study partners</p>
                 <div className="folders-grid">
                   {sharedCollections.map(folder => (
                     <div
@@ -710,34 +704,34 @@ export default function DashboardPage() {
                       onDrop={(e) => handleFolderDrop(e, folder.id)}
                     >
                       <div className="folder-card__icon-row">
-                        <span className="folder-card__icon">📁</span>
+                        <span className="folder-card__icon"><FolderIcon size={20} /></span>
                         <button
                           type="button"
                           className={`btn-favorite ${folder.isFavorite ? 'btn-favorite--active' : ''}`}
                           onClick={(e) => handleToggleCollectionFavorite(folder.id, e)}
                           title={folder.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
                         >
-                          {folder.isFavorite ? '★' : '☆'}
+                          <StarIcon size={16} filled={Boolean(folder.isFavorite)} />
                         </button>
                       </div>
                       <h4 className="folder-card__title">{folder.name}</h4>
                       <p className="folder-card__desc">{folder.description || 'No description provided.'}</p>
                       <div className="folder-card__footer">
-                        <span className="folder-card__count">{folder.deckCount || 0} decks • By {folder.ownerDisplayName || folder.ownerUsername}</span>
+                        <span className="folder-card__count">{folder.deckCount || 0} {folder.deckCount === 1 ? 'deck' : 'decks'} • By {folder.ownerDisplayName || folder.ownerUsername}</span>
                         <div className="folder-card__actions">
                           <button
                             className="btn-icon"
                             onClick={(e) => openEditFolderModal(folder, e)}
                             title="Edit collection"
                           >
-                            ✏️
+                            <EditIcon size={15} />
                           </button>
                           <button
                             className="btn-icon btn-icon--danger leave-btn"
                             onClick={(e) => { e.stopPropagation(); setShareModalCollection(folder); }}
                             title="Leave collection"
                           >
-                            🚪
+                            <LogOutIcon size={15} />
                           </button>
                         </div>
                       </div>
@@ -748,11 +742,11 @@ export default function DashboardPage() {
             )}
 
             <div className="dashboard__section" style={{ marginTop: (ownedCollections.length > 0 || sharedCollections.length > 0) ? 'var(--space-8)' : '0' }}>
-              <h3 className="section-title">Other Decks</h3>
-              <p className="section-subtitle">Decks of flashcards not associated with a collection</p>
+              <h3 className="section-title">Standalone Decks</h3>
+              <p className="section-subtitle">Decks not assigned to a collection — drag any deck onto a collection to move it</p>
               {standaloneDecks.length === 0 ? (
                 <div className="empty-substate">
-                  <p>No other decks. Decks are either inside collections or none have been created yet.</p>
+                  <p>No standalone decks right now. All of your decks are organized inside collections.</p>
                 </div>
               ) : (
                 <div className="decks-grid">
@@ -781,28 +775,28 @@ export default function DashboardPage() {
                         onClick={(e) => handleToggleDeckFavorite(deck.id, e)}
                         title={deck.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
                       >
-                        {deck.isFavorite ? '★' : '☆'}
+                        <StarIcon size={16} filled={Boolean(deck.isFavorite)} />
                       </button>
                       <div className="deck-card__header">
                         <h3 className="deck-card__title">{deck.title}</h3>
                       </div>
                       <p className="deck-card__desc">{deck.description || 'No description provided.'}</p>
                       <div className="deck-card__footer">
-                        <span className="deck-card__count">{deck.cardCount || 0} cards</span>
+                        <span className="deck-card__count">{deck.cardCount || 0} {deck.cardCount === 1 ? 'card' : 'cards'}</span>
                         <div className="deck-card__actions">
                           <button
                             className="btn-icon"
                             onClick={(e) => openEditDeckModal(deck, e)}
                             title="Edit deck"
                           >
-                            ✏️
+                            <EditIcon size={15} />
                           </button>
                           <button
                             className="btn-icon btn-icon--danger"
                             onClick={(e) => handleDeleteDeck(deck.id, e)}
                             title="Delete deck"
                           >
-                            🗑️
+                            <TrashIcon size={15} />
                           </button>
                         </div>
                       </div>

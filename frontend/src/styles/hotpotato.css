@@ -1,238 +1,176 @@
-/* Hot Potato / Time Bomb Multiplayer Game Styles */
+/* ============================================
+   Hot Potato Multiplayer Lobby & Arena Styles
+   ============================================ */
 
-.hotpotato-container {
-  width: 100%;
-  max-width: 960px;
-  margin: 0 auto;
-  padding: var(--space-6);
-  background: var(--surface-primary);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-xl);
-  color: var(--text-primary);
-  position: relative;
-  overflow: hidden;
-}
-
-/* Lobby View */
-.hotpotato-lobby {
-  text-align: center;
-  padding: var(--space-4);
-}
-
-.hotpotato-lobby__title {
-  font-size: 1.75rem;
-  font-weight: 800;
-  margin-bottom: var(--space-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  color: var(--text-primary);
-}
-
-.hotpotato-lobby__subtitle {
-  font-size: 0.95rem;
-  color: var(--text-secondary);
-  margin-bottom: var(--space-6);
-}
-
-.hotpotato-timer-selector {
-  margin-bottom: var(--space-6);
-  background: var(--surface-secondary);
-  padding: var(--space-4);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--border-subtle);
-}
-
-.hotpotato-timer-selector__label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-bottom: var(--space-3);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.hotpotato-timer-buttons {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-
-/* Material Lobby Enhancements */
 .hotpotato-deck-info {
-  background: var(--surface-secondary);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: var(--space-3) var(--space-4);
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: 0.95rem;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-tertiary);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font-size: var(--font-sm);
   color: var(--text-primary);
-  flex-wrap: wrap;
 }
 
 .hotpotato-deck-badge {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   font-weight: 700;
-  padding: 2px 6px;
+  text-transform: uppercase;
+  padding: 2px 8px;
   border-radius: var(--radius-sm);
-  background: var(--primary);
-  color: #ffffff;
+  letter-spacing: 0.05em;
 }
 
 .hotpotato-collection-sub {
-  color: var(--text-tertiary);
-  font-size: 0.85rem;
-}
-
-.hotpotato-role-badge {
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.hotpotato-role-badge.host {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #ffffff;
-}
-
-.hotpotato-role-badge.ready {
-  background: var(--surface-tertiary);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.3);
-}
-
-.hotpotato-role-badge.waiting {
-  background: var(--surface-tertiary);
-  color: var(--text-tertiary);
-}
-
-.hotpotato-waiting-pill {
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--surface-secondary);
   color: var(--text-secondary);
-  font-size: 0.9rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
+  font-size: var(--font-xs);
+}
+
+.hotpotato-timer-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
 }
 
 .hotpotato-timer-btn {
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-primary);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-tertiary);
   color: var(--text-secondary);
+  font-family: var(--font-display);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--font-sm);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--transition-fast);
 }
 
-.hotpotato-timer-btn:hover {
-  background: var(--surface-hover);
+.hotpotato-timer-btn:hover:not(:disabled) {
+  border-color: var(--accent-primary);
   color: var(--text-primary);
 }
 
 .hotpotato-timer-btn.active {
-  background: linear-gradient(135deg, #f59e0b, #ef4444);
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 2px 10px rgba(239, 68, 68, 0.4);
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--accent-on-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.hotpotato-timer-btn:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.hotpotato-role-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+}
+
+.hotpotato-role-badge.host {
+  background: rgba(242, 176, 70, 0.14);
+  color: var(--accent-warning);
+  border: 1px solid rgba(242, 176, 70, 0.35);
+}
+
+.hotpotato-role-badge.ready {
+  background: rgba(70, 195, 137, 0.14);
+  color: var(--accent-success);
+  border: 1px solid rgba(70, 195, 137, 0.35);
+}
+
+.hotpotato-role-badge.waiting {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
 }
 
 .hotpotato-players-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
 }
 
 .hotpotato-player-slot {
-  background: var(--surface-secondary);
-  border: 2px dashed var(--border-subtle);
-  border-radius: var(--radius-xl);
-  padding: var(--space-4);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 140px;
-  position: relative;
-  transition: all 0.3s ease;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--bg-tertiary);
+  border: 1.5px dashed var(--border-subtle);
+  min-height: 110px;
+  transition: all 0.2s ease;
 }
 
 .hotpotato-player-slot.filled {
   border-style: solid;
-  border-color: var(--primary);
-  background: var(--surface-primary);
+  border-color: var(--border-strong);
+  background: var(--bg-secondary);
   box-shadow: var(--shadow-sm);
 }
 
 .hotpotato-player-slot__avatar {
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   object-fit: cover;
   margin-bottom: var(--space-2);
-  border: 2px solid var(--primary);
+  border: 2px solid var(--accent-primary);
 }
 
 .hotpotato-player-slot__avatar-placeholder {
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary), #ec4899);
-  color: #fff;
-  font-size: 1.25rem;
-  font-weight: 700;
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
   display: flex;
   align-items: center;
   justify-content: center;
+  font-weight: 700;
+  font-size: 1.1rem;
   margin-bottom: var(--space-2);
 }
 
 .hotpotato-player-slot__name {
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: 0.95rem;
   color: var(--text-primary);
-  margin-bottom: var(--space-1);
 }
 
 .hotpotato-player-slot__badge {
+  font-family: var(--font-mono);
   font-size: 0.75rem;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  font-weight: 600;
-  background: var(--surface-tertiary);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
+  margin-top: 2px;
 }
 
-.hotpotato-player-slot__badge.host {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #fff;
+/* Gameplay Arena */
+.hotpotato-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space-4);
 }
 
-.hotpotato-lobby__actions {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-4);
-}
-
-/* In-Game Top Fuse Bar */
 .hotpotato-fuse-bar-wrapper {
   margin-bottom: var(--space-6);
+  background: var(--bg-secondary);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
 }
 
 .hotpotato-fuse-header {
@@ -240,158 +178,140 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: var(--space-2);
+  font-family: var(--font-display);
   font-weight: 700;
 }
 
 .hotpotato-fuse-bar {
-  height: 14px;
-  background: var(--surface-secondary);
+  width: 100%;
+  height: 12px;
+  background: var(--bg-tertiary);
   border-radius: var(--radius-full);
   overflow: hidden;
-  position: relative;
   border: 1px solid var(--border-subtle);
 }
 
 .hotpotato-fuse-fill {
   height: 100%;
   background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
-  transition: width 1s linear;
+  transition: width 0.5s linear;
 }
 
-/* Arena Grid of Active Players */
 .hotpotato-arena {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-6);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-4);
   margin-bottom: var(--space-6);
-  flex-wrap: wrap;
 }
 
 .hotpotato-arena-player {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--space-3);
-  border-radius: var(--radius-xl);
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
   position: relative;
+  transition: all 0.25s ease;
 }
 
 .hotpotato-arena-player.holding {
-  transform: scale(1.15);
-}
-
-.hotpotato-arena-player.holding .hotpotato-arena-avatar {
   border-color: #ef4444;
-  box-shadow: 0 0 25px rgba(239, 68, 68, 0.8), 0 0 10px rgba(245, 158, 11, 0.9);
-  animation: pulsePotato 0.6s infinite alternate;
+  background: rgba(239, 68, 68, 0.08);
+  box-shadow: 0 3px 0 rgba(239, 68, 68, 0.45), 0 8px 24px rgba(239, 68, 68, 0.2);
+  animation: pulseBomb 1s infinite alternate;
 }
 
-@keyframes pulsePotato {
-  0% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.6); }
-  100% { box-shadow: 0 0 35px rgba(239, 68, 68, 1), 0 0 15px rgba(245, 158, 11, 1); }
-}
-
-.hotpotato-arena-avatar {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 3px solid var(--border-subtle);
-  object-fit: cover;
-  transition: all 0.3s ease;
+@keyframes pulseBomb {
+  from { transform: scale(1); }
+  to { transform: scale(1.03); }
 }
 
 .hotpotato-flame-icon {
-  position: absolute;
-  top: -16px;
-  font-size: 1.5rem;
-  animation: bounceFlame 0.5s infinite alternate;
+  font-size: 1.75rem;
+  margin-bottom: var(--space-1);
+  animation: bounceFlame 0.6s infinite alternate;
 }
 
 @keyframes bounceFlame {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(-6px); }
+  from { transform: translateY(0); }
+  to { transform: translateY(-5px); }
 }
 
-/* Card Board for Current Holder */
 .hotpotato-card-board {
-  background: var(--surface-secondary);
-  border: 2px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-subtle);
   border-radius: var(--radius-xl);
-  padding: var(--space-6);
+  padding: var(--space-8);
   text-align: center;
+  box-shadow: var(--shadow-md);
 }
 
 .hotpotato-question-text {
-  font-size: 1.35rem;
+  font-family: var(--card-font-family);
+  font-size: 1.5rem;
   font-weight: 700;
   color: var(--text-primary);
-  margin-bottom: var(--space-6);
+  margin: var(--space-4) 0 var(--space-6);
 }
 
 .hotpotato-options-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-}
-
-@media (max-width: 600px) {
-  .hotpotato-options-grid {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
 }
 
 .hotpotato-option-btn {
   padding: var(--space-4);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-primary);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-tertiary);
   color: var(--text-primary);
+  font-family: var(--card-font-family);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
 }
 
 .hotpotato-option-btn:hover {
-  background: var(--primary);
-  color: #ffffff;
-  border-color: var(--primary);
+  border-color: var(--accent-primary);
+  background: rgba(var(--accent-primary-rgb), 0.14);
   transform: translateY(-2px);
 }
 
-/* Spectator Status Message */
 .hotpotato-spectator-msg {
   padding: var(--space-8);
   text-align: center;
-  background: var(--surface-secondary);
+  background: var(--bg-secondary);
   border-radius: var(--radius-xl);
-  font-size: 1.2rem;
-  font-weight: 700;
+  border: 1.5px dashed var(--border-subtle);
   color: var(--text-secondary);
+  font-size: 1.1rem;
 }
 
-/* Explosion Screen Shake */
 .hotpotato-explosion-screen {
   text-align: center;
   padding: var(--space-8);
-  animation: boomShake 0.6s ease-in-out;
-}
-
-@keyframes boomShake {
-  0%, 100% { transform: translate(0, 0); }
-  10%, 30%, 50%, 70%, 90% { transform: translate(-8px, 5px); }
-  20%, 40%, 60%, 80% { transform: translate(8px, -5px); }
+  background: var(--bg-secondary);
+  border: 2px solid #ef4444;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  animation: shakeExplosion 0.5s ease-in-out;
 }
 
 .hotpotato-boom-emoji {
   font-size: 3.2rem;
-  margin-bottom: var(--space-4);
+  line-height: 1.1;
+  margin-bottom: var(--space-2);
 }
 
 .hotpotato-explosion-title {
-  font-size: 2rem;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
   font-weight: 800;
   color: #ef4444;
   margin-bottom: var(--space-2);
@@ -401,4 +321,20 @@
   font-size: 1.1rem;
   color: var(--text-secondary);
   margin-bottom: var(--space-6);
+}
+
+@keyframes shakeExplosion {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-10px); }
+  40%, 80% { transform: translateX(10px); }
+}
+
+@media (max-width: 640px) {
+  .hotpotato-options-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hotpotato-timer-buttons {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

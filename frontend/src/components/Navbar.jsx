@@ -7,6 +7,18 @@ import cardenceLogo from '../assets/cardence.png';
 import FriendsModal from './FriendsModal';
 import { slugify } from '../utils/formatters';
 import {
+  SearchIcon,
+  FolderIcon,
+  DeckIcon,
+  CardIcon,
+  BellIcon,
+  UsersIcon,
+  SettingsIcon,
+  LogOutIcon,
+  ClockIcon,
+  FlameIcon
+} from './Icons';
+import {
   updateTabBadge,
   requestNotificationPermission,
   sendDesktopNotification
@@ -529,10 +541,10 @@ export default function Navbar() {
       {/* Global Search Bar */}
       <div className="navbar__search-container" ref={searchRef}>
         <div className="navbar__search-bar">
-          <span className="navbar__search-icon">🔍</span>
+          <span className="navbar__search-icon"><SearchIcon size={16} /></span>
           <input
             type="text"
-            placeholder="Search for a collection, deck, card, etc..."
+            placeholder="Search collections, decks, or cards..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onFocus={() => setSearchFocused(true)}
@@ -559,7 +571,7 @@ export default function Navbar() {
                     className="search-dropdown__item"
                     onClick={() => handleSearchItemClick('collection', c)}
                   >
-                    <span className="search-dropdown__item-icon">📁</span>
+                    <span className="search-dropdown__item-icon"><FolderIcon size={16} /></span>
                     <span className="search-dropdown__item-text">{c.name}</span>
                   </div>
                 ))}
@@ -575,7 +587,7 @@ export default function Navbar() {
                     className="search-dropdown__item"
                     onClick={() => handleSearchItemClick('deck', d)}
                   >
-                    <span className="search-dropdown__item-icon">🃏</span>
+                    <span className="search-dropdown__item-icon"><DeckIcon size={16} /></span>
                     <div className="search-dropdown__item-details">
                       <span className="search-dropdown__item-text">{d.title}</span>
                       {d.description && <span className="search-dropdown__item-subtext">{d.description}</span>}
@@ -594,7 +606,7 @@ export default function Navbar() {
                     className="search-dropdown__item"
                     onClick={() => handleSearchItemClick('card', c)}
                   >
-                    <span className="search-dropdown__item-icon">🎴</span>
+                    <span className="search-dropdown__item-icon"><CardIcon size={16} /></span>
                     <div className="search-dropdown__item-details">
                       <span className="search-dropdown__item-text">{c.frontText}</span>
                       <span className="search-dropdown__item-subtext">Answer: {c.backText} &bull; in <strong>{c.deckTitle}</strong></span>
@@ -657,7 +669,7 @@ export default function Navbar() {
               style={{ justifyContent: 'space-between' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-                🔔 Notifications
+                <BellIcon size={16} /> Notifications
               </div>
               {hasActiveNotifications && <span className="dropdown__badge-dot" />}
             </button>
@@ -670,7 +682,7 @@ export default function Navbar() {
               style={{ justifyContent: 'space-between' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-                👥 Friends
+                <UsersIcon size={16} /> Friends
               </div>
               {hasIncomingRequests && <span className="dropdown__badge-dot" />}
             </button>
@@ -682,7 +694,7 @@ export default function Navbar() {
                 navigate('/settings');
               }}
             >
-              ⚙️ Settings
+              <SettingsIcon size={16} /> Settings
             </button>
             <button
               className="dropdown__item dropdown__item--logout"
@@ -691,7 +703,7 @@ export default function Navbar() {
                 logout();
               }}
             >
-              🚪 Sign Out
+              <LogOutIcon size={16} /> Sign Out
             </button>
           </div>
         )}
@@ -735,8 +747,9 @@ export default function Navbar() {
                   >
                     ×
                   </button>
-                  <div className="notification-card__text" style={{ marginBottom: 'var(--space-2)', paddingRight: '20px' }}>
-                    🔥 <strong>{invite.hostDisplayName || invite.hostUsername}</strong> invited you to play Hot Potato in <strong>"{invite.deckTitle}"</strong>
+                  <div className="notification-card__text" style={{ marginBottom: 'var(--space-2)', paddingRight: '20px', display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                    <FlameIcon size={16} style={{ color: '#ef4444', marginTop: '2px' }} />
+                    <span><strong>{invite.hostDisplayName || invite.hostUsername}</strong> invited you to play Hot Potato in <strong>"{invite.deckTitle}"</strong></span>
                   </div>
                   <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
                     <button
@@ -813,7 +826,7 @@ export default function Navbar() {
                     </button>
                   </div>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span>⏱️ {timeAgo(item.timestamp)}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><ClockIcon size={12} /> {timeAgo(item.timestamp)}</span>
                     <span>&bull;</span>
                     <span style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>Click to view &rarr;</span>
                   </div>

@@ -1,49 +1,71 @@
 :root {
-  /* Colors — Material Design Dark Theme */
-  --bg-primary: #121212;
-  --bg-secondary: #1e1e1e; /* Elevation 1 */
-  --bg-tertiary: #232323;  /* Elevation 2 */
-  --bg-card: #1e1e1e;
-  --bg-card-hover: #2c2c2c; /* Elevation 4 */
-  --bg-navbar: #161616;
-  --bg-input: rgba(255, 255, 255, 0.05);
+  /* ============================================
+     Cardence Studio — Tactile Design System
+     ============================================ */
 
-  --border-subtle: rgba(255, 255, 255, 0.12);
-  --border-focus: rgb(108, 187, 175);
+  /* Surfaces — Dark Studio Default */
+  --bg-primary: #0d1117;
+  --bg-secondary: #151b23;
+  --bg-tertiary: #1c2430;
+  --bg-elevated: #242e3d;
+  --bg-glass: #151b23;
+  --bg-navbar: #10151d;
+  --bg-dot-color: rgba(255, 255, 255, 0.045);
 
-  /* Text colors (Material Opacities) */
-  --text-primary: rgba(255, 255, 255, 0.87);
-  --text-secondary: rgba(255, 255, 255, 0.60);
-  --text-muted: rgba(255, 255, 255, 0.38);
-  --text-accent: rgb(108, 187, 175);
+  /* Alias tokens used across game & modal modules */
+  --surface-primary: var(--bg-secondary);
+  --surface-secondary: var(--bg-tertiary);
+  --surface-tertiary: var(--bg-elevated);
+  --bg-card: var(--bg-secondary);
+  --bg-card-hover: var(--bg-tertiary);
+  --bg-input: var(--bg-tertiary);
+  --accent-primary-text: var(--accent-on-primary);
+  --accent-primary-contained: var(--accent-primary);
+  --accent-primary-hover: rgba(var(--accent-primary-rgb), 0.14);
+  --accent-primary-contained-hover: var(--accent-secondary);
+  --bg-hover: var(--bg-elevated);
+  --border-hover: var(--border-strong);
+  --shadow-xl: var(--shadow-lg);
 
-  /* Solid Accents - Material UI Dark Defaults */
-  --accent-primary: rgb(108, 187, 175);
-  --accent-primary-hover: rgba(108, 187, 175, 0.08);
-  --accent-primary-active: rgba(108, 187, 175, 0.24);
-  --accent-primary-contained: rgb(108, 187, 175);
-  --accent-primary-contained-hover: #4ca99c;
-  --accent-primary-text: #121212;
-  
-  --accent-secondary: #85a9d6; /* Harmonious Slate/Light Navy */
-  --accent-success: #81c784;   /* MUI success green */
-  --accent-error: #f44336;     /* MUI error red */
-  --accent-warning: #ffb74d;   /* MUI warning orange */
+  /* Text Hierarchy */
+  --text-primary: #f2f5f9;
+  --text-secondary: #9ba6b8;
+  --text-tertiary: #738096;
+  --text-muted: #647084;
+
+  /* Accent Colors — Teal Studio Default */
+  --accent-primary: #52b7a5;
+  --accent-primary-rgb: 82, 183, 165;
+  --accent-secondary: #3d9988;
+  --accent-on-primary: #071916;
+  --accent-gradient: linear-gradient(135deg, #52b7a5 0%, #3a8f80 100%);
+  --primary: var(--accent-primary);
+
+  /* Status Colors */
+  --accent-success: #46c389;
+  --accent-error: #f06464;
+  --accent-warning: #f2b046;
+
+  /* Borders & Physical Ledges */
+  --border-subtle: #252f3f;
+  --border-strong: #334156;
+  --border-ledge: #080b0f;
+  --border-focus: var(--accent-primary);
 
   /* Typography */
-  --emoji-font-default: -apple-system, BlinkMacSystemFont, "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
-  --emoji-font-family: var(--emoji-font-default);
-  --font-family-text: 'Roboto', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-family: var(--font-family-text), var(--emoji-font-family);
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --card-font-family: var(--font-family);
+
   --font-xs: 0.75rem;
   --font-sm: 0.875rem;
-  --font-base: 1rem;
-  --font-lg: 1.125rem;
+  --font-base: 0.9375rem;
+  --font-lg: 1.0625rem;
   --font-xl: 1.25rem;
   --font-2xl: 1.5rem;
   --font-3xl: 1.875rem;
-  --font-4xl: 2.25rem;
-  --font-5xl: 3rem;
+  --font-4xl: 2.35rem;
 
   /* Spacing */
   --space-1: 0.25rem;
@@ -57,221 +79,182 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  /* Borders & Radius (MUI default is 4px, but modern Material Design 3 uses 8px/12px/16px. Let's use 8px for cards/inputs to look sleek) */
-  --radius-sm: 4px;
-  --radius-md: 4px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
+  /* Radii — Tactile Index Card & Studio Corners */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
   --radius-full: 9999px;
 
-  /* Shadows - Authentic Material UI Elevations */
-  /* Elevation 1 (Card default) */
-  --shadow-sm: 0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 1px 3px 0px rgba(0, 0, 0, 0.12);
-  /* Elevation 4 (Hover / Button) */
-  --shadow-md: 0px 2px 4px -1px rgba(0, 0, 0, 0.2), 0px 4px 5px 0px rgba(0, 0, 0, 0.14), 0px 1px 10px 0px rgba(0, 0, 0, 0.12);
-  /* Elevation 8 (Main Auth Card / Dialog) */
-  --shadow-lg: 0px 5px 5px -3px rgba(0, 0, 0, 0.2), 0px 8px 10px 1px rgba(0, 0, 0, 0.14), 0px 3px 14px 2px rgba(0, 0, 0, 0.12);
-  /* Elevation 24 */
-  --shadow-xl: 0px 11px 15px -7px rgba(0, 0, 0, 0.2), 0px 24px 38px 3px rgba(0, 0, 0, 0.14), 0px 9px 46px 8px rgba(0, 0, 0, 0.12);
-  
-  --shadow-glow: none; /* No neon/glass glow in Material UI */
+  /* Tactile Physical Shadows (crisp bottom ledge + studio depth) */
+  --shadow-sm: 0 2px 0 var(--border-ledge), 0 4px 10px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 3px 0 var(--border-ledge), 0 8px 20px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 4px 0 var(--border-ledge), 0 16px 36px rgba(0, 0, 0, 0.48);
+  --shadow-glow: 0 3px 0 rgba(var(--accent-primary-rgb), 0.45), 0 8px 22px rgba(var(--accent-primary-rgb), 0.18);
 
-  /* Transitions - Material standard transition timing function */
-  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 375ms cubic-bezier(0.4, 0, 0.2, 1);
-
-  /* User Preferences defaults */
-  --card-font-family: var(--font-family);
-  --border-hover: rgba(255, 255, 255, 0.2);
+  /* Transitions */
+  --transition-fast: 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-slow: 340ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* =============================================================================
-   Light Theme Override
-   ============================================================================= */
-:root[data-theme="light"] {
-  --bg-primary: #f8f9fa;
+/* ============================================
+   Light Theme — Warm Archival Paper & Index Cards
+   ============================================ */
+[data-theme="light"] {
+  --bg-primary: #f4f1ea;
   --bg-secondary: #ffffff;
-  --bg-tertiary: #f1f3f5;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f1f3f5;
-  --bg-navbar: #ffffff;
-  --bg-input: rgba(0, 0, 0, 0.05);
+  --bg-tertiary: #eae5db;
+  --bg-elevated: #dfd9cd;
+  --bg-glass: #ffffff;
+  --bg-navbar: #faf8f3;
+  --bg-dot-color: rgba(24, 28, 35, 0.055);
 
-  --border-subtle: rgba(0, 0, 0, 0.12);
-  --border-focus: #2d7a6e;
-  --border-hover: rgba(0, 0, 0, 0.15);
+  --surface-primary: var(--bg-secondary);
+  --surface-secondary: var(--bg-tertiary);
+  --surface-tertiary: var(--bg-elevated);
+  --bg-card: var(--bg-secondary);
+  --bg-card-hover: var(--bg-tertiary);
+  --bg-input: var(--bg-tertiary);
+  --accent-primary-text: var(--accent-on-primary);
+  --accent-primary-contained: var(--accent-primary);
+  --accent-primary-hover: rgba(var(--accent-primary-rgb), 0.12);
+  --accent-primary-contained-hover: var(--accent-secondary);
+  --bg-hover: var(--bg-elevated);
+  --border-hover: var(--border-strong);
+  --shadow-xl: var(--shadow-lg);
 
-  /* Text colors (Material Light Opacities) */
-  --text-primary: rgba(0, 0, 0, 0.87);
-  --text-secondary: rgba(0, 0, 0, 0.60);
-  --text-muted: rgba(0, 0, 0, 0.38);
-  --text-accent: #2d7a6e;
+  --text-primary: #171b21;
+  --text-secondary: #4e5663;
+  --text-tertiary: #6e7785;
+  --text-muted: #7f8896;
 
-  --accent-primary: #2d7a6e;
-  --accent-primary-hover: rgba(45, 122, 110, 0.08);
-  --accent-primary-active: rgba(45, 122, 110, 0.24);
-  --accent-primary-contained: #2d7a6e;
-  --accent-primary-contained-hover: #1e564d;
-  --accent-secondary: rgb(11, 45, 82); /* Deep Navy Blue */
-  --accent-primary-text: #ffffff;
+  --accent-primary: #1b6b5d;
+  --accent-primary-rgb: 27, 107, 93;
+  --accent-secondary: #135247;
+  --accent-on-primary: #ffffff;
+  --accent-gradient: linear-gradient(135deg, #1b6b5d 0%, #135247 100%);
+  --primary: var(--accent-primary);
 
-  /* Shadows - softer for light background */
-  --shadow-sm: 0px 2px 1px -1px rgba(0, 0, 0, 0.05), 0px 1px 1px 0px rgba(0, 0, 0, 0.05), 0px 1px 3px 0px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0px 2px 4px -1px rgba(0, 0, 0, 0.05), 0px 4px 5px 0px rgba(0, 0, 0, 0.05), 0px 1px 10px 0px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0px 5px 5px -3px rgba(0, 0, 0, 0.05), 0px 8px 10px 1px rgba(0, 0, 0, 0.05), 0px 3px 14px 2px rgba(0, 0, 0, 0.05);
-  --shadow-xl: 0px 11px 15px -7px rgba(0, 0, 0, 0.05), 0px 24px 38px 3px rgba(0, 0, 0, 0.05), 0px 9px 46px 8px rgba(0, 0, 0, 0.05);
+  --accent-success: #1f8856;
+  --accent-error: #d13838;
+  --accent-warning: #c87d12;
+
+  --border-subtle: #dbd4c7;
+  --border-strong: #c2b9a7;
+  --border-ledge: #cfc7b8;
+
+  --shadow-sm: 0 2px 0 var(--border-ledge), 0 4px 10px rgba(23, 27, 33, 0.06);
+  --shadow-md: 0 3px 0 var(--border-ledge), 0 8px 20px rgba(23, 27, 33, 0.09);
+  --shadow-lg: 0 4px 0 var(--border-ledge), 0 18px 36px rgba(23, 27, 33, 0.14);
+  --shadow-glow: 0 3px 0 rgba(var(--accent-primary-rgb), 0.35), 0 8px 20px rgba(var(--accent-primary-rgb), 0.14);
 }
 
-/* =============================================================================
-   Color Theme Accent Selectors
-   ============================================================================= */
+/* ============================================
+   Accent Color Themes
+   ============================================ */
 
-/* Blue Theme (Default) */
-:root[data-color="blue"] {
-  --accent-primary: #90caf9;
-  --accent-primary-hover: rgba(144, 202, 249, 0.08);
-  --accent-primary-active: rgba(144, 202, 249, 0.24);
-  --accent-primary-contained: #90caf9;
-  --accent-primary-contained-hover: #42a5f5;
-  --accent-secondary: #80deea; /* Harmonious Cyan/Teal */
+/* Ocean Blue */
+[data-color="blue"] {
+  --accent-primary: #5b9cf5;
+  --accent-primary-rgb: 91, 156, 245;
+  --accent-secondary: #3d82e0;
+  --accent-on-primary: #071324;
+  --accent-gradient: linear-gradient(135deg, #5b9cf5 0%, #3d82e0 100%);
 }
-:root[data-theme="light"][data-color="blue"] {
-  --accent-primary: #1976d2;
-  --accent-primary-hover: rgba(25, 118, 210, 0.08);
-  --accent-primary-active: rgba(25, 118, 210, 0.24);
-  --accent-primary-contained: #1976d2;
-  --accent-primary-contained-hover: #1565c0;
-  --accent-secondary: #00838f; /* Harmonious Cyan/Teal */
-  --accent-primary-text: #ffffff;
+[data-theme="light"][data-color="blue"] {
+  --accent-primary: #1e5ec9;
+  --accent-primary-rgb: 30, 94, 201;
+  --accent-secondary: #15489e;
+  --accent-on-primary: #ffffff;
+  --accent-gradient: linear-gradient(135deg, #1e5ec9 0%, #15489e 100%);
 }
 
-/* Purple Theme */
-:root[data-color="purple"] {
-  --accent-primary: #ce93d8;
-  --accent-primary-hover: rgba(206, 147, 216, 0.08);
-  --accent-primary-active: rgba(206, 147, 216, 0.24);
-  --accent-primary-contained: #ce93d8;
-  --accent-primary-contained-hover: #ab47bc;
-  --accent-secondary: #f48fb1; /* Harmonious Pink/Rose */
+/* Royal Purple */
+[data-color="purple"] {
+  --accent-primary: #a97cf8;
+  --accent-primary-rgb: 169, 124, 248;
+  --accent-secondary: #8c5ae3;
+  --accent-on-primary: #16092b;
+  --accent-gradient: linear-gradient(135deg, #a97cf8 0%, #8c5ae3 100%);
 }
-:root[data-theme="light"][data-color="purple"] {
-  --accent-primary: #9c27b0;
-  --accent-primary-hover: rgba(156, 39, 176, 0.08);
-  --accent-primary-active: rgba(156, 39, 176, 0.24);
-  --accent-primary-contained: #9c27b0;
-  --accent-primary-contained-hover: #7b1fa2;
-  --accent-secondary: #d81b60; /* Harmonious Pink/Rose */
-  --accent-primary-text: #ffffff;
+[data-theme="light"][data-color="purple"] {
+  --accent-primary: #6834bd;
+  --accent-primary-rgb: 104, 52, 189;
+  --accent-secondary: #51249c;
+  --accent-on-primary: #ffffff;
+  --accent-gradient: linear-gradient(135deg, #6834bd 0%, #51249c 100%);
 }
 
-/* Green Theme */
-:root[data-color="green"] {
-  --accent-primary: #a5d6a7;
-  --accent-primary-hover: rgba(165, 214, 167, 0.08);
-  --accent-primary-active: rgba(165, 214, 167, 0.24);
-  --accent-primary-contained: #a5d6a7;
-  --accent-primary-contained-hover: #66bb6a;
-  --accent-secondary: #80cbc4; /* Harmonious Teal/Cyan */
+/* Forest Green */
+[data-color="green"] {
+  --accent-primary: #57c278;
+  --accent-primary-rgb: 87, 194, 120;
+  --accent-secondary: #3ea35e;
+  --accent-on-primary: #071c0e;
+  --accent-gradient: linear-gradient(135deg, #57c278 0%, #3ea35e 100%);
 }
-:root[data-theme="light"][data-color="green"] {
-  --accent-primary: #2e7d32;
-  --accent-primary-hover: rgba(46, 125, 50, 0.08);
-  --accent-primary-active: rgba(46, 125, 50, 0.24);
-  --accent-primary-contained: #2e7d32;
-  --accent-primary-contained-hover: #1b5e20;
-  --accent-secondary: #00695c; /* Harmonious Teal/Cyan */
-  --accent-primary-text: #ffffff;
+[data-theme="light"][data-color="green"] {
+  --accent-primary: #1f7a3f;
+  --accent-primary-rgb: 31, 122, 63;
+  --accent-secondary: #155c2e;
+  --accent-on-primary: #ffffff;
+  --accent-gradient: linear-gradient(135deg, #1f7a3f 0%, #155c2e 100%);
 }
 
-/* Orange Theme */
-:root[data-color="orange"] {
-  --accent-primary: #ffcc80;
-  --accent-primary-hover: rgba(255, 204, 128, 0.08);
-  --accent-primary-active: rgba(255, 204, 128, 0.24);
-  --accent-primary-contained: #ffcc80;
-  --accent-primary-contained-hover: #ffa726;
-  --accent-secondary: #ffe082; /* Harmonious Amber/Yellow */
+/* Warm Orange */
+[data-color="orange"] {
+  --accent-primary: #f2944b;
+  --accent-primary-rgb: 242, 148, 75;
+  --accent-secondary: #db772b;
+  --accent-on-primary: #210f03;
+  --accent-gradient: linear-gradient(135deg, #f2944b 0%, #db772b 100%);
 }
-:root[data-theme="light"][data-color="orange"] {
-  --accent-primary: #e65100;
-  --accent-primary-hover: rgba(230, 81, 0, 0.08);
-  --accent-primary-active: rgba(230, 81, 0, 0.24);
-  --accent-primary-contained: #e65100;
-  --accent-primary-contained-hover: #bf360c;
-  --accent-secondary: #ff8f00; /* Harmonious Amber/Yellow */
-  --accent-primary-text: #ffffff;
+[data-theme="light"][data-color="orange"] {
+  --accent-primary: #c95610;
+  --accent-primary-rgb: 201, 86, 16;
+  --accent-secondary: #a14108;
+  --accent-on-primary: #ffffff;
+  --accent-gradient: linear-gradient(135deg, #c95610 0%, #a14108 100%);
 }
 
-/* Teal Navy Theme */
-:root[data-color="teal-navy"] {
-  --accent-primary: rgb(108, 187, 175);
-  --accent-primary-hover: rgba(108, 187, 175, 0.08);
-  --accent-primary-active: rgba(108, 187, 175, 0.24);
-  --accent-primary-contained: rgb(108, 187, 175);
-  --accent-primary-contained-hover: #4ca99c;
-  --accent-secondary: #85a9d6; /* Harmonious Slate/Light Navy */
-}
-:root[data-theme="light"][data-color="teal-navy"] {
-  --accent-primary: #2d7a6e;
-  --accent-primary-hover: rgba(45, 122, 110, 0.08);
-  --accent-primary-active: rgba(45, 122, 110, 0.24);
-  --accent-primary-contained: #2d7a6e;
-  --accent-primary-contained-hover: #1e564d;
-  --accent-secondary: rgb(11, 45, 82); /* Deep Navy Blue */
-  --accent-primary-text: #ffffff;
-}
-
-/* High Contrast Theme */
-:root[data-color="high-contrast"] {
-  --accent-primary: #ffffff;
-  --accent-primary-hover: rgba(255, 255, 255, 0.15);
-  --accent-primary-active: rgba(255, 255, 255, 0.3);
-  --accent-primary-contained: #ffffff;
-  --accent-primary-contained-hover: #e0e0e0;
-  --accent-secondary: #ffffff;
-  --accent-primary-text: #000000;
-
-  --bg-primary: #000000;
-  --bg-secondary: #000000;
-  --bg-tertiary: #000000;
-  --bg-card: #000000;
-  --bg-card-hover: #1a1a1a;
-  --bg-navbar: #000000;
-  --bg-input: #000000;
-
-  --border-subtle: #ffffff;
-  --border-focus: #ffffff;
-  --border-hover: #ffffff;
-
+/* High Contrast */
+[data-color="high-contrast"] {
+  --accent-primary: #ffd60a;
+  --accent-primary-rgb: 255, 214, 10;
+  --accent-secondary: #e5be00;
+  --accent-on-primary: #000000;
+  --accent-gradient: linear-gradient(135deg, #ffd60a 0%, #e5be00 100%);
   --text-primary: #ffffff;
-  --text-secondary: #ffffff;
-  --text-muted: #e0e0e0;
-  --text-accent: #ffffff;
+  --text-secondary: #e2e8f0;
+  --border-subtle: #475569;
+  --border-strong: #64748b;
 }
-:root[data-theme="light"][data-color="high-contrast"] {
-  --accent-primary: #000000;
-  --accent-primary-hover: rgba(0, 0, 0, 0.15);
-  --accent-primary-active: rgba(0, 0, 0, 0.3);
-  --accent-primary-contained: #000000;
-  --accent-primary-contained-hover: #333333;
-  --accent-secondary: #000000;
-  --accent-primary-text: #ffffff;
-
-  --bg-primary: #ffffff;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f0f0f0;
-  --bg-navbar: #ffffff;
-  --bg-input: #ffffff;
-
-  --border-subtle: #000000;
-  --border-focus: #000000;
-  --border-hover: #000000;
-
+[data-theme="light"][data-color="high-contrast"] {
+  --accent-primary: #00296b;
+  --accent-primary-rgb: 0, 41, 107;
+  --accent-secondary: #001a45;
+  --accent-on-primary: #ffffff;
+  --accent-gradient: linear-gradient(135deg, #00296b 0%, #001a45 100%);
   --text-primary: #000000;
-  --text-secondary: #000000;
-  --text-muted: #333333;
-  --text-accent: #000000;
+  --text-secondary: #1e293b;
+  --border-subtle: #64748b;
+  --border-strong: #334155;
+}
+
+/* ============================================
+   Card Font Themes
+   ============================================ */
+[data-card-font="sans"] {
+  --card-font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+[data-card-font="serif"] {
+  --card-font-family: 'Lora', Georgia, 'Times New Roman', serif;
+}
+[data-card-font="dyslexic"] {
+  --card-font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', sans-serif;
+}
+[data-card-font="mono"] {
+  --card-font-family: 'JetBrains Mono', 'Courier New', monospace;
 }

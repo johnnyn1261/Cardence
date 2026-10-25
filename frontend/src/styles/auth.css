@@ -1,57 +1,54 @@
+/* ============================================
+   Authentication Pages — Tactile Studio Card
+   ============================================ */
+
 .auth-page {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-4);
-  background-color: var(--bg-primary);
+  padding: var(--space-6);
+  background: var(--bg-primary);
   position: relative;
+  overflow: hidden;
 }
 
 .auth-card {
-  width: 100%;
-  max-width: 440px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
-  padding: var(--space-8) var(--space-10);
   position: relative;
   z-index: 1;
-  box-shadow: var(--shadow-lg);
-  animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 100%;
+  max-width: 430px;
+  padding: var(--space-10);
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 4px 0 var(--border-ledge), 0 16px 40px rgba(0, 0, 0, 0.42);
 }
 
 .auth-card__close {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  background: transparent;
-  border: none;
-  color: var(--text-muted, rgba(255, 255, 255, 0.38));
-  font-size: 1.5rem;
+  top: var(--space-4);
+  right: var(--space-4);
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 1.25rem;
   line-height: 1;
-  cursor: pointer;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm, 4px);
   text-decoration: none;
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-  z-index: 10;
+  transition: all var(--transition-fast);
 }
 
 .auth-card__close:hover {
-  color: var(--text-primary, rgba(255, 255, 255, 0.87));
-  background: rgba(255, 255, 255, 0.08);
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  transform: translateY(-1px);
 }
 
 .auth-card__logo {
@@ -60,159 +57,126 @@
 }
 
 .auth-card__logo h1 {
+  font-family: var(--font-display);
   font-size: var(--font-3xl);
   font-weight: 700;
-  color: var(--accent-primary);
-  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-card__logo h1::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent-primary);
+  transform: rotate(12deg);
 }
 
 .auth-card__logo p {
   color: var(--text-secondary);
   font-size: var(--font-sm);
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
 }
 
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-5);
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  position: relative;
+  gap: var(--space-2);
 }
 
 .form-group label {
-  font-size: var(--font-sm);
-  font-weight: 500;
+  font-size: var(--font-xs);
+  font-weight: 600;
   color: var(--text-secondary);
-  margin-bottom: var(--space-2);
-  transition: color var(--transition-fast);
+  letter-spacing: 0.02em;
 }
 
 .form-group input {
-  width: 100%;
-  padding: var(--space-3) var(--space-4);
-  background: transparent;
-  border: 1px solid var(--border-subtle);
+  padding: 0.7rem var(--space-4);
+  background: var(--bg-tertiary);
+  border: 1.5px solid var(--border-subtle);
   border-radius: var(--radius-md);
   color: var(--text-primary);
-  font-family: var(--font-family);
   font-size: var(--font-base);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
 }
 
 .form-group input::placeholder {
   color: var(--text-muted);
 }
 
-.form-group input:hover:not(:focus) {
-  border-color: rgba(255, 255, 255, 0.87);
-}
-
 .form-group input:focus {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 1px var(--accent-primary);
-}
-
-/* Highlight label on focus */
-.form-group:focus-within label {
-  color: var(--accent-primary);
+  background: var(--bg-primary);
+  box-shadow: 0 0 0 3px rgba(var(--accent-primary-rgb), 0.16);
 }
 
 .btn-primary {
-  width: 100%;
-  padding: var(--space-3) var(--space-6);
+  padding: 0.75rem var(--space-6);
   background: var(--accent-primary);
-  color: #121212; /* dark text for high contrast on light blue */
-  font-family: var(--font-family);
+  color: var(--accent-on-primary);
+  font-family: var(--font-display);
   font-size: var(--font-sm);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition: background-color var(--transition-base), box-shadow var(--transition-base);
-  position: relative;
-  overflow: hidden;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border-radius: var(--radius-md);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  transition: transform var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+  margin-top: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-primary-contained-hover);
-  box-shadow: var(--shadow-md);
+  background: var(--accent-secondary);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.38);
 }
 
 .btn-primary:active:not(:disabled) {
-  box-shadow: var(--shadow-sm);
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 
 .btn-primary:disabled {
-  opacity: 0.38;
+  opacity: 0.55;
   cursor: not-allowed;
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.3);
-  box-shadow: none;
 }
 
 .auth-error {
-  background: rgba(244, 67, 54, 0.1);
-  border: 1px solid rgba(244, 67, 54, 0.2);
-  color: #fca5a5;
   padding: var(--space-3) var(--space-4);
+  background: rgba(240, 100, 100, 0.1);
+  border: 1.5px solid rgba(240, 100, 100, 0.35);
   border-radius: var(--radius-md);
+  color: var(--accent-error);
   font-size: var(--font-sm);
-}
-
-.auth-footer {
   text-align: center;
-  margin-top: var(--space-6);
-  font-size: var(--font-sm);
-  color: var(--text-secondary);
 }
 
-.auth-footer a {
-  color: var(--accent-primary);
-  font-weight: 500;
-  transition: color var(--transition-fast);
-}
-
-.auth-footer a:hover {
-  color: var(--accent-secondary);
-  text-decoration: underline;
-}
-
-/* Loading spinner in button */
-.btn-primary .spinner {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(18, 18, 18, 0.3);
-  border-top-color: #121212;
-  border-radius: 50%;
-  animation: spin 0.6s linear infinite;
-  margin-right: var(--space-2);
-  vertical-align: middle;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* Auth divider for third-party log-in options */
 .auth-divider {
   display: flex;
   align-items: center;
   text-align: center;
+  margin: var(--space-6) 0;
   color: var(--text-muted);
   font-size: var(--font-xs);
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin: var(--space-6) 0;
+  letter-spacing: 0.06em;
 }
 
 .auth-divider::before,
@@ -222,15 +186,38 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.auth-divider:not(:empty)::before {
-  margin-right: var(--space-3);
+.auth-divider span {
+  padding: 0 var(--space-4);
 }
 
-.auth-divider:not(:empty)::after {
-  margin-left: var(--space-3);
+.auth-footer {
+  text-align: center;
+  margin-top: var(--space-6);
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
 }
 
-#google-signin-btn {
-  margin-bottom: var(--space-2);
+.auth-footer a {
+  font-weight: 600;
+  color: var(--accent-primary);
 }
 
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(0, 0, 0, 0.25);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: var(--space-6);
+  }
+}

@@ -7,6 +7,22 @@ import Footer from '../components/Footer';
 import ConfirmModal, { useConfirmDialog } from '../components/ConfirmModal';
 import { slugify, formatDuration } from '../utils/formatters';
 import HotPotatoLobbyModal from '../components/HotPotatoLobbyModal';
+import {
+  GamepadIcon,
+  GridIcon,
+  RocketIcon,
+  FlameIcon,
+  BookOpenIcon,
+  ArrowRightIcon,
+  ArrowLeftIcon,
+  PlusIcon,
+  CardIcon,
+  SearchIcon,
+  FlipIcon,
+  EditIcon,
+  TrashIcon,
+  VolumeIcon
+} from '../components/Icons';
 
 export default function DeckDetailPage() {
   const { deckId: urlDeckId } = useParams();
@@ -697,17 +713,18 @@ export default function DeckDetailPage() {
                 <>
                   {/* Games Dropdown Button */}
                   <div className="study-dropdown-wrapper" ref={gamesMenuRef}>
-                    <button className="btn-accent" onClick={() => setGamesMenuOpen(!gamesMenuOpen)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                      <span>🎮 Games</span>
-                      <span style={{ fontSize: '0.75rem', transition: 'transform 0.2s', transform: gamesMenuOpen ? 'rotate(180deg)' : 'none' }}>▼</span>
+                    <button className="btn-accent btn-accent--secondary" onClick={() => setGamesMenuOpen(!gamesMenuOpen)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                      <GamepadIcon size={16} />
+                      <span>Games</span>
+                      <span style={{ fontSize: '0.7rem', transition: 'transform 0.2s', transform: gamesMenuOpen ? 'rotate(180deg)' : 'none' }}>▾</span>
                     </button>
                     {gamesMenuOpen && (
                       <div className="study-dropdown-menu">
                         <button className="study-dropdown-item" onClick={() => { setGamesMenuOpen(false); navigate(`/decks/${deckId}/study?mode=concentration`); }}>
-                          🧩 Concentration
+                          <GridIcon size={15} /> Concentration
                         </button>
                         <button className="study-dropdown-item" onClick={() => { setGamesMenuOpen(false); navigate(`/decks/${deckId}/study?mode=asteroid`); }}>
-                          🚀 Asteroid Defender
+                          <RocketIcon size={15} /> Asteroid Defender
                         </button>
                         <button
                           className="study-dropdown-item"
@@ -728,7 +745,7 @@ export default function DeckDetailPage() {
                             }
                           }}
                         >
-                          🔥 Hot Potato (Multiplayer)
+                          <FlameIcon size={15} /> Hot Potato (Multiplayer)
                         </button>
                       </div>
                     )}
@@ -737,16 +754,17 @@ export default function DeckDetailPage() {
                   {/* Study Deck Dropdown Button */}
                   <div className="study-dropdown-wrapper" ref={studyMenuRef}>
                     <button className="btn-accent" onClick={() => setStudyMenuOpen(!studyMenuOpen)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                      <span>📖 STUDY DECK</span>
-                      <span style={{ fontSize: '0.75rem', transition: 'transform 0.2s', transform: studyMenuOpen ? 'rotate(180deg)' : 'none' }}>▼</span>
+                      <BookOpenIcon size={16} />
+                      <span>Study Deck</span>
+                      <span style={{ fontSize: '0.7rem', transition: 'transform 0.2s', transform: studyMenuOpen ? 'rotate(180deg)' : 'none' }}>▾</span>
                     </button>
                     {studyMenuOpen && (
                       <div className="study-dropdown-menu">
                         <button className="study-dropdown-item" onClick={() => { setStudyMenuOpen(false); navigate(`/decks/${deckId}/study?direction=front&mode=flashcards`); }}>
-                          👉 From the Front
+                          <ArrowRightIcon size={15} /> From the Front
                         </button>
                         <button className="study-dropdown-item" onClick={() => { setStudyMenuOpen(false); navigate(`/decks/${deckId}/study?direction=back&mode=flashcards`); }}>
-                          👈 From the Back
+                          <ArrowLeftIcon size={15} /> From the Back
                         </button>
                       </div>
                     )}
@@ -754,7 +772,7 @@ export default function DeckDetailPage() {
                 </>
               )}
               <button className="btn-accent" onClick={openCreateCardModal}>
-                ➕ Add Card
+                <PlusIcon size={16} /> Add Card
               </button>
             </div>
           </div>
@@ -765,12 +783,12 @@ export default function DeckDetailPage() {
             </div>
           ) : cards.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state__icon">🎴</div>
+              <div className="empty-state__icon"><CardIcon size={36} /></div>
               <h3 className="empty-state__title">No cards in this deck</h3>
               <p className="empty-state__description">
-                Start by adding flashcards with front and back text. You can also record voice annotations!
+                Start by adding flashcards with front and back text. You can also record voice annotations.
               </p>
-              <button className="btn-accent" onClick={openCreateCardModal}>➕ Add First Card</button>
+              <button className="btn-accent" onClick={openCreateCardModal}><PlusIcon size={16} /> Add First Card</button>
             </div>
           ) : (
             <>
@@ -783,18 +801,18 @@ export default function DeckDetailPage() {
                       onChange={(e) => handleSortChange(e.target.value)}
                       className="sort-select"
                     >
-                      <option value="modified">🕒 Recently Modified</option>
-                      <option value="newest">🔥 Newest First</option>
-                      <option value="oldest">📅 Oldest First</option>
-                      <option value="alpha-asc">🔤 Alphabetical A-Z</option>
-                      <option value="alpha-desc">🔤 Alphabetical Z-A</option>
+                      <option value="modified">Sort: Recently Modified</option>
+                      <option value="newest">Sort: Newest First</option>
+                      <option value="oldest">Sort: Oldest First</option>
+                      <option value="alpha-asc">Sort: Alphabetical A–Z</option>
+                      <option value="alpha-desc">Sort: Alphabetical Z–A</option>
                     </select>
                   </div>
 
                   <div className="deck-filter">
                     <input
                       type="text"
-                      placeholder="🔍 Quick filter..."
+                      placeholder="Quick filter cards..."
                       value={deckFilterQuery}
                       onChange={(e) => setDeckFilterQuery(e.target.value)}
                       className="deck-filter-input"
@@ -834,18 +852,18 @@ export default function DeckDetailPage() {
 
                   <div className="btn-group" style={showBothSides ? { opacity: 0.5, pointerEvents: 'none' } : {}}>
                     <button className="btn-secondary btn-flip-all" onClick={handleFlipAllForwards} title="Flip All Cards Front" disabled={showBothSides}>
-                      ↩️ Flip Front
+                      <FlipIcon size={14} /> Flip Front
                     </button>
                     <button className="btn-secondary btn-flip-all" onClick={handleFlipAllBackwards} title="Flip All Cards Back" disabled={showBothSides}>
-                      ↪️ Flip Back
+                      <FlipIcon size={14} /> Flip Back
                     </button>
                   </div>
                 </div>
               </div>
 
               {filteredDeckCards.length === 0 ? (
-                <div className="empty-state" style={{ padding: '3rem 1.5rem', border: '1px dashed var(--border-subtle)', borderRadius: 'var(--radius-lg)', background: 'rgba(255, 255, 255, 0.01)', margin: '2rem auto', maxWidth: '400px' }}>
-                  <div className="empty-state__icon" style={{ fontSize: '2rem', marginBottom: 'var(--space-2)' }}>🔍</div>
+                <div className="empty-state" style={{ padding: '3rem 1.5rem', border: '1.5px dashed var(--border-subtle)', borderRadius: 'var(--radius-lg)', background: 'var(--bg-secondary)', margin: '2rem auto', maxWidth: '400px' }}>
+                  <div className="empty-state__icon" style={{ marginBottom: 'var(--space-2)' }}><SearchIcon size={28} /></div>
                   <h4 className="empty-state__title" style={{ fontSize: 'var(--font-md)', color: 'var(--text-secondary)' }}>No matching cards</h4>
                   <p className="empty-state__description" style={{ fontSize: 'var(--font-sm)', color: 'var(--text-muted)', maxWidth: '300px', margin: 'var(--space-1) auto 0' }}>
                     Try adjusting your search terms or clearing the filter.
@@ -909,7 +927,7 @@ export default function DeckDetailPage() {
                                 onClick={(e) => openEditCardModal(card, e)}
                                 title="Edit card"
                               >
-                                ✏️
+                                <EditIcon size={15} />
                               </button>
                               <button
                                 type="button"
@@ -917,7 +935,7 @@ export default function DeckDetailPage() {
                                 onClick={(e) => handleDeleteCard(card.id, e)}
                                 title="Delete card"
                               >
-                                🗑️
+                                <TrashIcon size={15} />
                               </button>
                             </div>
                           </div>
@@ -937,7 +955,7 @@ export default function DeckDetailPage() {
                                   title="Play voice annotation"
                                   aria-label="Play voice annotation"
                                 >
-                                  🔊
+                                  <VolumeIcon size={18} />
                                 </button>
                               )}
                             </div>
@@ -951,7 +969,7 @@ export default function DeckDetailPage() {
                                 onClick={(e) => openEditCardModal(card, e)}
                                 title="Edit card"
                               >
-                                ✏️
+                                <EditIcon size={15} />
                               </button>
                               <button
                                 type="button"
@@ -959,7 +977,7 @@ export default function DeckDetailPage() {
                                 onClick={(e) => handleDeleteCard(card.id, e)}
                                 title="Delete card"
                               >
-                                🗑️
+                                <TrashIcon size={15} />
                               </button>
                             </div>
                           </div>
@@ -1114,9 +1132,9 @@ export default function DeckDetailPage() {
                         className="btn-recorder-clear btn-icon btn-icon--danger"
                         onClick={clearRecording}
                         title="Clear Audio"
-                        style={{ fontSize: '1.2rem', width: '36px', height: '36px', flexShrink: 0 }}
+                        style={{ width: '36px', height: '36px', flexShrink: 0 }}
                       >
-                        🗑️
+                        <TrashIcon size={16} />
                       </button>
                     </div>
                   )}

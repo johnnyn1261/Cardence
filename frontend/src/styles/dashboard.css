@@ -1970,10 +1970,7 @@ audio::-webkit-media-controls-enclosure {
 .confirm-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  display: flex;
+  background: rgba(0, 0, 0, 0.55);  display: flex;
   align-items: center;
   justify-content: center;
   z-index: 10000;
@@ -3316,10 +3313,7 @@ audio::-webkit-media-controls-enclosure {
 .notifications-drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  z-index: 990;
+  background: rgba(0, 0, 0, 0.4);  z-index: 990;
   animation: confirm-fade-in 0.2s ease both;
 }
 
@@ -3510,4 +3504,319 @@ audio::-webkit-media-controls-enclosure {
 
 .leave-btn {
   /* Inherits from .btn-icon--danger */
+}
+
+
+/* =============================================================================
+   Cardence Tactile Studio — Unified Theme & Component Refinements
+   ============================================================================= */
+
+/* Navbar */
+.navbar {
+  background: var(--bg-navbar);
+  border-bottom: 1.5px solid var(--border-subtle);
+  box-shadow: none;
+}
+
+.navbar__search-bar {
+  background: var(--bg-tertiary);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  height: 38px;
+}
+
+.navbar__dropdown,
+.study-dropdown-menu,
+.search-dropdown {
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.study-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+  padding: 0.65rem var(--space-4);
+}
+
+/* Tactile Buttons — Replace Material UI ALL CAPS 4px buttons */
+.btn-accent,
+.btn-save {
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
+  font-family: var(--font-display);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md);
+  padding: 0.6rem var(--space-5);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  transition: transform var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn-accent:hover:not(:disabled),
+.btn-save:hover:not(:disabled) {
+  background: var(--accent-secondary);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.38);
+}
+
+.btn-accent:active:not(:disabled),
+.btn-save:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.btn-accent--secondary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-accent--secondary:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-secondary,
+.btn-ghost,
+.btn-cancel {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.55rem var(--space-4);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.btn-secondary:hover:not(:disabled),
+.btn-ghost:hover:not(:disabled),
+.btn-cancel:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+  border-color: var(--border-strong);
+  color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.btn-secondary:active:not(:disabled),
+.btn-ghost:active:not(:disabled),
+.btn-cancel:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-group {
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-group .btn-secondary {
+  box-shadow: none;
+  border: none;
+}
+
+.btn-group .btn-secondary:not(:last-child) {
+  border-right: 1px solid var(--border-subtle);
+}
+
+/* Analytics / Stat Cards */
+.stat-card {
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.analytics-card .stat-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: rgba(var(--accent-primary-rgb), 0.12);
+  border: 1px solid rgba(var(--accent-primary-rgb), 0.25);
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Collection Header Icon */
+.collection-header-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: rgba(var(--accent-primary-rgb), 0.12);
+  border: 1.5px solid rgba(var(--accent-primary-rgb), 0.28);
+  color: var(--accent-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Collection Folder Cards — Tactile Folder Binder Look */
+.folder-card {
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-subtle);
+  border-top: 3px solid var(--accent-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.folder-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  border-top-color: var(--accent-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.folder-card__icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: rgba(var(--accent-primary-rgb), 0.12);
+  border: 1px solid rgba(var(--accent-primary-rgb), 0.25);
+  color: var(--accent-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.folder-card__title {
+  font-family: var(--font-display);
+  font-size: var(--font-lg);
+  font-weight: 700;
+  margin-top: var(--space-3);
+}
+
+/* Deck Cards — Physical Flashcard Stack Feel */
+.deck-card {
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: 3px 3px 0 var(--bg-tertiary), 4px 4px 0 var(--border-subtle), var(--shadow-sm);
+}
+
+.deck-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-primary);
+  box-shadow: 4px 4px 0 var(--bg-tertiary), 5px 5px 0 var(--accent-primary), var(--shadow-md);
+}
+
+.deck-card__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.deck-card__count,
+.folder-card__count {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+/* 3D Flashcards — Tactile Index Card Faces */
+.flashcard-face {
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.flashcard-back {
+  background: var(--bg-tertiary);
+  border-color: var(--border-strong);
+}
+
+.flashcard-face__label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--accent-primary);
+}
+
+.flashcard-face__footer {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+}
+
+/* Audio Button on Card Back */
+.btn-audio-emoji {
+  background: rgba(var(--accent-primary-rgb), 0.12);
+  border: 1px solid rgba(var(--accent-primary-rgb), 0.3);
+  color: var(--accent-primary);
+  width: 38px;
+  height: 38px;
+}
+
+.btn-audio-emoji:hover {
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
+  transform: translateY(-1px);
+}
+
+/* Empty State Icon Box */
+.empty-state {
+  background: var(--bg-secondary);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-xl);
+}
+
+.empty-state__icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto var(--space-4);
+  border-radius: var(--radius-lg);
+  background: rgba(var(--accent-primary-rgb), 0.12);
+  border: 1.5px solid rgba(var(--accent-primary-rgb), 0.25);
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Modals & Overlays — Zero Glassmorphism (No backdrop-filter blur) */
+.modal-overlay,
+.confirm-overlay,
+.notifications-drawer-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(8, 11, 16, 0.72);
+}
+
+.modal-card,
+.confirm-dialog {
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-preference-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 600;
+  border: 1.5px solid var(--border-subtle);
 }

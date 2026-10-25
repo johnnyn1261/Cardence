@@ -7,6 +7,15 @@ import ShareCollectionModal from '../components/ShareCollectionModal';
 import Footer from '../components/Footer';
 import ConfirmModal, { useConfirmDialog } from '../components/ConfirmModal';
 import { slugify } from '../utils/formatters';
+import {
+  FolderIcon,
+  DeckIcon,
+  UsersIcon,
+  EditIcon,
+  TrashIcon,
+  PlusIcon,
+  StarIcon
+} from '../components/Icons';
 
 export default function CollectionDetailPage() {
   const { collectionId: urlCollectionId } = useParams();
@@ -238,12 +247,12 @@ export default function CollectionDetailPage() {
         <div className="collection-detail">
           <div className="deck-detail__header">
             <div className="deck-detail__info">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-2)' }}>
-                <span style={{ fontSize: '2rem', display: 'inline-flex', alignItems: 'center' }}>📁</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-2)' }}>
+                <span className="collection-header-icon"><FolderIcon size={24} /></span>
                 <h1 style={{ margin: 0 }}>{activeCollection?.name}</h1>
                 {activeCollection?.isShared && (
                   <span className="collection-shared-badge" style={{ marginLeft: 'var(--space-2)' }} title={`${activeCollection.collaboratorCount} collaborator(s)`}>
-                    👥 {activeCollection.collaboratorCount > 0 && activeCollection.collaboratorCount}
+                    <UsersIcon size={14} /> {activeCollection.collaboratorCount > 0 && activeCollection.collaboratorCount}
                   </span>
                 )}
               </div>
@@ -252,16 +261,16 @@ export default function CollectionDetailPage() {
             <div className="deck-detail__actions" style={{ display: 'flex', gap: 'var(--space-3)' }}>
               {activeCollection?.isOwner !== false && (
                 <>
-                  <button className="btn-accent" onClick={() => setShareModalOpen(true)}>
-                    👥 Share
+                  <button className="btn-accent btn-accent--secondary" onClick={() => setShareModalOpen(true)}>
+                    <UsersIcon size={16} /> Share
                   </button>
-                  <button className="btn-accent" onClick={(e) => openEditFolderModal(activeCollection, e)}>
-                    ✏️ Edit Collection
+                  <button className="btn-accent btn-accent--secondary" onClick={(e) => openEditFolderModal(activeCollection, e)}>
+                    <EditIcon size={16} /> Edit Collection
                   </button>
                 </>
               )}
               <button className="btn-accent" onClick={openCreateDeckModal}>
-                🃏 Create Deck Here
+                <PlusIcon size={16} /> New Deck
               </button>
             </div>
           </div>
@@ -272,12 +281,12 @@ export default function CollectionDetailPage() {
             </div>
           ) : collectionDecks.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state__icon">🃏</div>
+              <div className="empty-state__icon"><DeckIcon size={36} /></div>
               <h3 className="empty-state__title">No decks in this collection</h3>
               <p className="empty-state__description">
                 Create a deck inside this collection to start organizing your flashcards.
               </p>
-              <button className="btn-accent" onClick={openCreateDeckModal}>🃏 Create First Deck</button>
+              <button className="btn-accent" onClick={openCreateDeckModal}><PlusIcon size={16} /> Create First Deck</button>
             </div>
           ) : (
             <div className="decks-grid">
@@ -293,28 +302,28 @@ export default function CollectionDetailPage() {
                     onClick={(e) => handleToggleDeckFavorite(deck.id, e)}
                     title={deck.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
                   >
-                    {deck.isFavorite ? '★' : '☆'}
+                    <StarIcon size={16} filled={Boolean(deck.isFavorite)} />
                   </button>
                   <div className="deck-card__header">
                     <h3 className="deck-card__title">{deck.title}</h3>
                   </div>
                   <p className="deck-card__desc">{deck.description || 'No description provided.'}</p>
                   <div className="deck-card__footer">
-                    <span className="deck-card__count">{deck.cardCount || 0} cards</span>
+                    <span className="deck-card__count">{deck.cardCount || 0} {deck.cardCount === 1 ? 'card' : 'cards'}</span>
                     <div className="deck-card__actions">
                       <button
                         className="btn-icon"
                         onClick={(e) => openEditDeckModal(deck, e)}
                         title="Edit deck"
                       >
-                        ✏️
+                        <EditIcon size={15} />
                       </button>
                       <button
                         className="btn-icon btn-icon--danger"
                         onClick={(e) => handleDeleteDeck(deck.id, e)}
                         title="Delete deck"
                       >
-                        🗑️
+                        <TrashIcon size={15} />
                       </button>
                     </div>
                   </div>

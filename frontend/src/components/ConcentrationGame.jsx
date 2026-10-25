@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { FlameIcon, RepeatIcon, CardIcon, VolumeIcon, TrophyIcon, StarIcon } from './Icons';
 import '../styles/concentration.css';
 
 export default function ConcentrationGame({ deck, cards, onSwitchMode }) {
@@ -166,10 +167,10 @@ export default function ConcentrationGame({ deck, cards, onSwitchMode }) {
   };
 
   const totalPairs = tiles.length / 2;
-  const getStars = () => {
-    if (moves <= totalPairs + 2) return '⭐⭐⭐';
-    if (moves <= totalPairs + 6) return '⭐⭐';
-    return '⭐';
+  const getStarsCount = () => {
+    if (moves <= totalPairs + 2) return 3;
+    if (moves <= totalPairs + 6) return 2;
+    return 1;
   };
 
   if (!cards || cards.length === 0) {
@@ -198,18 +199,20 @@ export default function ConcentrationGame({ deck, cards, onSwitchMode }) {
         </div>
         <div className="concentration-stat">
           <span className="concentration-stat__label">Streak</span>
-          <span className="concentration-stat__value">🔥 x{streak}</span>
+          <span className="concentration-stat__value" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <FlameIcon size={16} style={{ color: 'var(--accent-warning)' }} /> x{streak}
+          </span>
         </div>
         <div className="concentration-stat">
           <span className="concentration-stat__label">High Score</span>
           <span className="concentration-stat__value">{highScore}</span>
         </div>
         <button
-          className="btn-landing-secondary"
-          style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}
+          className="btn-secondary"
+          style={{ padding: '0.45rem 0.9rem', fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           onClick={startNewGame}
         >
-          🔄 Restart
+          <RepeatIcon size={14} /> Restart
         </button>
       </div>
 
@@ -229,13 +232,17 @@ export default function ConcentrationGame({ deck, cards, onSwitchMode }) {
               <div className="concentration-card__inner">
                 {/* Front (Hidden) Face */}
                 <div className="concentration-card__face concentration-card__face--front">
-                  <span>🎴</span>
+                  <span className="concentration-card__backmark"><CardIcon size={28} /></span>
                 </div>
                 {/* Back (Revealed) Face */}
                 <div className="concentration-card__face concentration-card__face--back">
                   <span className="card-tile__type">{tile.type}</span>
                   <div className="card-tile__text">{tile.text}</div>
-                  {tile.audioKey && <div className="card-tile__audio-icon">🔊 Audio</div>}
+                  {tile.audioKey && (
+                    <div className="card-tile__audio-icon" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <VolumeIcon size={12} /> Audio
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -247,11 +254,15 @@ export default function ConcentrationGame({ deck, cards, onSwitchMode }) {
       {gameComplete && (
         <div className="game-victory-overlay">
           <div className="game-victory-card">
-            <div className="game-victory__stars">{getStars()}</div>
+            <div className="game-victory__stars" style={{ display: 'inline-flex', gap: '6px', color: 'var(--accent-warning)' }}>
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <StarIcon key={idx} size={28} filled={idx < getStarsCount()} />
+              ))}
+            </div>
             <h2 className="game-victory__title">
-              {isNewHighScore ? '🎉 NEW HIGH SCORE!' : '🎉 VICTORY!'}
+              {isNewHighScore ? 'New High Score!' : 'Board Cleared!'}
             </h2>
-            <p style={{ color: 'var(--text-secondary)' }}>You matched all memory pairs!</p>
+            <p style={{ color: 'var(--text-secondary)' }}>You matched all memory pairs.</p>
 
             <div className="game-victory__stats">
               <div>
@@ -269,8 +280,8 @@ export default function ConcentrationGame({ deck, cards, onSwitchMode }) {
             </div>
 
             <div className="game-victory__actions">
-              <button className="btn-landing-get-started" onClick={startNewGame}>
-                Play Again 🔄
+              <button className="btn-accent" onClick={startNewGame}>
+                <RepeatIcon size={15} /> Play Again
               </button>
             </div>
           </div>

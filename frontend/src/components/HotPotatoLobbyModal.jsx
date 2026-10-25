@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../api/client';
 import ConfirmModal, { useConfirmDialog } from './ConfirmModal';
+import { FlameIcon, ClockIcon, UsersIcon } from './Icons';
 import '../styles/hotpotato.css';
 
 export default function HotPotatoLobbyModal({ initialSession, onStartGame, onClose }) {
@@ -127,7 +128,7 @@ export default function HotPotatoLobbyModal({ initialSession, onStartGame, onClo
     <div className="modal-overlay">
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-card__header">
-          <h3>🔥 Hot Potato Lobby</h3>
+          <h3 style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><FlameIcon size={18} /> Hot Potato Lobby</h3>
           <button type="button" className="modal-card__close" onClick={handleLeaveRoom}>×</button>
         </div>
 
@@ -141,8 +142,8 @@ export default function HotPotatoLobbyModal({ initialSession, onStartGame, onClo
 
           {/* Timer Selector Section */}
           <div className="friends-section">
-            <div className="friends-section__title">
-              ⏱️ Game Timer Duration {isHost ? '(Host Setting)' : '(Set by Host)'}
+            <div className="friends-section__title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <ClockIcon size={15} /> Game Timer Duration {isHost ? '(Host Setting)' : '(Set by Host)'}
             </div>
             <div className="hotpotato-timer-buttons">
               {timerOptions.map(opt => (
@@ -161,8 +162,8 @@ export default function HotPotatoLobbyModal({ initialSession, onStartGame, onClo
 
           {/* Joined Players Section */}
           <div className="friends-section">
-            <div className="friends-section__title">
-              👥 Players ({session?.players?.length || 0} / 4)
+            <div className="friends-section__title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <UsersIcon size={15} /> Players ({session?.players?.length || 0} / 4)
             </div>
             <div className="friends-list">
               {session?.players?.map((player) => (
@@ -178,7 +179,7 @@ export default function HotPotatoLobbyModal({ initialSession, onStartGame, onClo
                   </div>
                   <div className="friend-item__actions">
                     <span className={`hotpotato-role-badge ${player.isHost ? 'host' : 'ready'}`}>
-                      {player.isHost ? '👑 Room Host' : '✓ Ready'}
+                      {player.isHost ? 'Room Host' : 'Ready'}
                     </span>
                   </div>
                 </div>
@@ -222,8 +223,8 @@ export default function HotPotatoLobbyModal({ initialSession, onStartGame, onClo
                 {loadingStart ? 'Starting...' : 'Pass Potato'}
               </button>
             ) : (
-              <div className="hotpotato-waiting-pill" style={{ padding: '10px 18px', fontSize: '0.92rem', background: 'var(--surface-secondary)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-lg)' }}>
-                ⏳ You are waiting for the host to begin the game...
+              <div className="hotpotato-waiting-pill" style={{ padding: '10px 18px', fontSize: '0.92rem', background: 'var(--surface-secondary)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-lg)', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <ClockIcon size={15} /> Waiting for the host to start the game...
               </div>
             )}
           </div>

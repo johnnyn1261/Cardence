@@ -1,31 +1,32 @@
-/* =============================================================================
-   Cardence — Concentration (Memory Grid) Game Styles
-   ============================================================================= */
+/* ============================================
+   Concentration (Memory Grid) Game Styling
+   ============================================ */
 
 .concentration-game {
-  width: 100%;
-  max-width: 960px;
-  margin: 0 auto;
-  padding: var(--space-4);
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space-4) 0;
+  user-select: none;
 }
 
-/* Header Bar & Stats */
+/* Header Stats Bar */
 .concentration-header {
-  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--bg-secondary, #1e1e1e);
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
-  border-radius: var(--radius-lg, 12px);
+  width: 100%;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-6);
   margin-bottom: var(--space-6);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-sm);
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .concentration-stat {
@@ -35,121 +36,121 @@
 }
 
 .concentration-stat__label {
-  font-size: var(--font-xs, 0.75rem);
-  color: var(--text-secondary, rgba(255, 255, 255, 0.60));
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  font-weight: 600;
 }
 
 .concentration-stat__value {
-  font-size: var(--font-xl, 1.25rem);
+  font-family: var(--font-display);
+  font-size: var(--font-xl);
   font-weight: 700;
-  color: var(--accent-primary, rgb(108, 187, 175));
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Memory Grid */
+/* 4x4 Grid */
 .concentration-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-4, 1rem);
+  gap: var(--space-4);
   width: 100%;
   perspective: 1000px;
 }
 
-@media (max-width: 640px) {
-  .concentration-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-2, 0.5rem);
-  }
-}
-
-/* Flip Card Container */
 .concentration-card {
-  aspect-ratio: 4 / 3;
-  width: 100%;
+  height: 135px;
   cursor: pointer;
-  perspective: 1000px;
-  user-select: none;
+  position: relative;
 }
 
 .concentration-card__inner {
-  position: relative;
   width: 100%;
   height: 100%;
-  text-align: center;
-  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
   transform-style: preserve-3d;
-  border-radius: var(--radius-md, 8px);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .concentration-card--flipped .concentration-card__inner {
   transform: rotateY(180deg);
 }
 
-.concentration-card--matched .concentration-card__inner {
-  transform: rotateY(180deg);
-}
-
-/* Card Faces */
 .concentration-card__face {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  -webkit-backface-visibility: hidden;
+  inset: 0;
   backface-visibility: hidden;
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: var(--space-3);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
 }
 
-/* Hidden Face (Front) */
+/* Front (Hidden/Mystery) Face */
 .concentration-card__face--front {
-  background-color: var(--bg-tertiary, #232323);
-  border: 2px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
-  color: var(--text-muted, rgba(255, 255, 255, 0.38));
-  font-size: 1.8rem;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  background: var(--bg-secondary);
+  color: var(--accent-primary);
+  transition: border-color var(--transition-fast), transform var(--transition-fast), background var(--transition-fast);
 }
 
-.concentration-card:hover:not(.concentration-card--flipped):not(.concentration-card--matched) .concentration-card__face--front {
-  border-color: var(--accent-primary, rgb(108, 187, 175));
-  background-color: var(--bg-card-hover, #2c2c2c);
-  color: var(--accent-primary, rgb(108, 187, 175));
+.concentration-card__backmark {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: rgba(var(--accent-primary-rgb), 0.1);
+  border: 1px solid rgba(var(--accent-primary-rgb), 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary);
 }
 
-/* Revealed Face (Back) */
+.concentration-card:hover:not(.concentration-card--flipped) .concentration-card__face--front {
+  border-color: var(--accent-primary);
+  background: var(--bg-tertiary);
+  transform: translateY(-2px);
+}
+
+/* Back (Revealed Content) Face */
 .concentration-card__face--back {
-  background-color: var(--bg-card, #1e1e1e);
-  border: 2px solid var(--accent-primary, rgb(108, 187, 175));
-  color: var(--text-primary, rgba(255, 255, 255, 0.87));
   transform: rotateY(180deg);
+  background: var(--bg-tertiary);
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
 }
 
 .concentration-card--matched .concentration-card__face--back {
-  border-color: #10b981;
-  background-color: rgba(16, 185, 129, 0.12);
+  border-color: var(--accent-success);
+  background: rgba(70, 195, 137, 0.12);
+  box-shadow: 0 3px 0 rgba(70, 195, 137, 0.35);
 }
 
 .card-tile__type {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  font-family: var(--font-mono);
   font-size: 0.65rem;
-  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background-color: rgba(255, 255, 255, 0.08);
-  color: var(--accent-primary, rgb(108, 187, 175));
-  margin-bottom: 4px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-weight: 600;
 }
 
 .card-tile__text {
-  font-size: var(--font-sm, 0.875rem);
+  font-family: var(--card-font-family);
+  font-size: var(--font-sm);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -158,62 +159,75 @@
 }
 
 .card-tile__audio-icon {
-  font-size: 0.8rem;
-  margin-top: 4px;
-  color: var(--accent-secondary, #85a9d6);
+  position: absolute;
+  bottom: 6px;
+  right: 8px;
+  font-size: 0.72rem;
+  color: var(--accent-primary);
+  font-weight: 600;
 }
 
-/* Victory Overlay Modal */
+/* Victory Overlay */
 .game-victory-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.85);
+  inset: 0;
+  background: rgba(8, 11, 15, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 500;
   padding: var(--space-4);
-  animation: fadeIn 0.3s ease;
+  animation: fadeIn 0.2s ease-out;
 }
 
 .game-victory-card {
-  background-color: var(--bg-secondary, #1e1e1e);
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
-  border-radius: var(--radius-lg, 12px);
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-xl);
   padding: var(--space-8);
   max-width: 440px;
   width: 100%;
   text-align: center;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-  animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--shadow-lg);
 }
 
 .game-victory__stars {
-  font-size: 2.5rem;
+  font-size: 2.2rem;
   margin-bottom: var(--space-3);
 }
 
 .game-victory__title {
-  font-size: var(--font-2xl, 1.5rem);
-  font-weight: 800;
-  color: var(--text-primary, rgba(255, 255, 255, 0.87));
+  font-family: var(--font-display);
+  font-size: var(--font-2xl);
+  font-weight: 700;
   margin-bottom: var(--space-2);
+  color: var(--text-primary);
 }
 
 .game-victory__stats {
-  display: flex;
-  justify-content: space-around;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
   margin: var(--space-6) 0;
+  background: var(--bg-tertiary);
   padding: var(--space-4);
-  background-color: var(--bg-tertiary, #232323);
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
 }
 
 .game-victory__actions {
   display: flex;
+  flex-direction: column;
   gap: var(--space-3);
-  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .concentration-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+  }
+
+  .concentration-card {
+    height: 115px;
+  }
 }

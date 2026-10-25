@@ -6,6 +6,18 @@ import { apiFetch } from '../api/client';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { getTodayDateString } from '../utils/formatters';
+import {
+  SettingsIcon,
+  RepeatIcon,
+  PauseIcon,
+  PlayIcon,
+  CloseIcon,
+  TrophyIcon,
+  ChartBarIcon,
+  VolumeIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon
+} from '../components/Icons';
 
 const ConcentrationGame = lazy(() => import('../components/ConcentrationGame'));
 const AsteroidDefenderGame = lazy(() => import('../components/AsteroidDefenderGame'));
@@ -393,10 +405,10 @@ export default function StudyPage() {
     progressPercent = goalTarget > 0 ? Math.min(100, Math.round((studyTimeToday / (goalTarget * 60)) * 100)) : 0;
     const seconds = studyTimeToday % 60;
     const timeString = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
-    goalLabel = `⏱️ ${timeString} of ${goalTarget}m daily study time goal`;
+    goalLabel = `${timeString} of ${goalTarget}m daily study time goal`;
   } else {
     progressPercent = goalTarget > 0 ? Math.min(100, Math.round((cardsFlippedToday / goalTarget) * 100)) : 0;
-    goalLabel = `🃏 ${cardsFlippedToday} of ${goalTarget} cards daily flip goal`;
+    goalLabel = `${cardsFlippedToday} of ${goalTarget} cards daily flip goal`;
   }
 
   const isGoalAchieved = progressPercent >= 100;
@@ -441,11 +453,11 @@ export default function StudyPage() {
                     onClick={() => {
                       navigate('/settings', { state: { defaultTab: 'study' } });
                     }}
-                    style={{ fontSize: '1.2rem', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                     title="Study Settings"
                     aria-label="Study Settings"
                   >
-                    ⚙️
+                    <SettingsIcon size={17} />
                   </button>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
@@ -459,38 +471,37 @@ export default function StudyPage() {
                       showToast(nextVal ? 'Repeat enabled' : 'Repeat disabled', 'info');
                     }}
                     style={{
-                      fontSize: '1.2rem',
                       width: '36px',
                       height: '36px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: autoplayRepeat ? 'rgba(108, 187, 175, 0.2)' : 'transparent',
-                      borderColor: autoplayRepeat ? 'var(--accent-primary)' : 'transparent'
+                      backgroundColor: autoplayRepeat ? 'rgba(var(--accent-primary-rgb), 0.2)' : 'transparent',
+                      borderColor: autoplayRepeat ? 'var(--accent-primary)' : 'transparent',
+                      color: autoplayRepeat ? 'var(--accent-primary)' : 'var(--text-secondary)'
                     }}
                     title={autoplayRepeat ? 'Repeat Loop: ON' : 'Repeat Loop: OFF'}
                     aria-label="Toggle Repeat"
                   >
-                    🔁
+                    <RepeatIcon size={17} />
                   </button>
                   <button
                     type="button"
                     className="btn-icon"
                     onClick={() => setAutoplayActive(!autoplayActive)}
                     style={{
-                      fontSize: '1.2rem',
                       width: '36px',
                       height: '36px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: autoplayActive ? 'rgba(108, 187, 175, 0.2)' : 'transparent',
+                      backgroundColor: autoplayActive ? 'rgba(var(--accent-primary-rgb), 0.2)' : 'transparent',
                       color: autoplayActive ? 'var(--accent-primary)' : 'var(--text-secondary)'
                     }}
                     title={autoplayActive ? 'Pause Autoplay' : 'Start Autoplay'}
                     aria-label={autoplayActive ? 'Pause Autoplay' : 'Start Autoplay'}
                   >
-                    {autoplayActive ? '⏸️' : '▶️'}
+                    {autoplayActive ? <PauseIcon size={17} /> : <PlayIcon size={17} />}
                   </button>
                   <button
                     type="button"
@@ -501,11 +512,11 @@ export default function StudyPage() {
                       }
                       navigate(-1);
                     }}
-                    style={{ fontSize: '1.2rem', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                     title="Exit Study"
                     aria-label="Exit Study"
                   >
-                    ❌
+                    <CloseIcon size={17} />
                   </button>
                 </div>
               </div>
@@ -527,8 +538,8 @@ export default function StudyPage() {
                   onClick={() => setDailyGoalCollapsed(!dailyGoalCollapsed)}
                   style={{ cursor: 'pointer', userSelect: 'none' }}
                 >
-                  <span className="study-goal-title">
-                    {isGoalAchieved ? '🎉 Daily Goal Achieved!' : '📈 Daily Study Goal'}
+                  <span className="study-goal-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                    {isGoalAchieved ? <><TrophyIcon size={16} /> Daily Goal Achieved</> : <><ChartBarIcon size={16} /> Daily Study Goal</>}
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <span className="study-goal-percentage">{progressPercent}%</span>
@@ -596,7 +607,7 @@ export default function StudyPage() {
                                 title="Play voice annotation"
                                 aria-label="Play voice annotation"
                               >
-                                🔊
+                                <VolumeIcon size={18} />
                               </button>
                             )}
                           </div>
@@ -614,14 +625,14 @@ export default function StudyPage() {
                       onClick={handlePrevCard}
                       disabled={!autoplayRepeat && currentCardIndex === 0}
                     >
-                      ⬅️ Prev
+                      <ArrowLeftIcon size={16} /> Previous
                     </button>
                     <button
                       className="btn-accent"
                       onClick={handleNextCard}
                       disabled={!autoplayRepeat && currentCardIndex === cards.length - 1}
                     >
-                      Next ➡️
+                      Next <ArrowRightIcon size={16} />
                     </button>
                   </div>
                 </>

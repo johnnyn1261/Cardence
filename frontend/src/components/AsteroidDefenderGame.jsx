@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { ShieldIcon, BoltIcon, RepeatIcon, RocketIcon, GridIcon } from './Icons';
 import '../styles/asteroid.css';
 
 export default function AsteroidDefenderGame({ deck, cards, onSwitchMode }) {
@@ -429,8 +430,15 @@ export default function AsteroidDefenderGame({ deck, cards, onSwitchMode }) {
       <div className="asteroid-header">
         <div className="concentration-stat">
           <span className="concentration-stat__label">Shields</span>
-          <span className="concentration-stat__value">
-            {Array.from({ length: lives }).map((_, i) => '❤️').join('')}
+          <span className="concentration-stat__value" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <ShieldIcon
+                key={i}
+                size={16}
+                filled={i < lives}
+                style={{ color: i < lives ? 'var(--accent-primary)' : 'var(--text-muted)', opacity: i < lives ? 1 : 0.35 }}
+              />
+            ))}
           </span>
         </div>
         <div className="concentration-stat">
@@ -439,18 +447,20 @@ export default function AsteroidDefenderGame({ deck, cards, onSwitchMode }) {
         </div>
         <div className="concentration-stat">
           <span className="concentration-stat__label">Combo</span>
-          <span className="concentration-stat__value">⚡ x{combo}</span>
+          <span className="concentration-stat__value" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <BoltIcon size={15} style={{ color: 'var(--accent-warning)' }} /> x{combo}
+          </span>
         </div>
         <div className="concentration-stat">
           <span className="concentration-stat__label">High Score</span>
           <span className="concentration-stat__value">{highScore}</span>
         </div>
         <button
-          className="btn-landing-secondary"
-          style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}
+          className="btn-secondary"
+          style={{ padding: '0.45rem 0.9rem', fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           onClick={startNewGame}
         >
-          🔄 Restart
+          <RepeatIcon size={14} /> Restart
         </button>
       </div>
 
@@ -484,11 +494,13 @@ export default function AsteroidDefenderGame({ deck, cards, onSwitchMode }) {
       {gameOver && (
         <div className="game-victory-overlay">
           <div className="game-victory-card">
-            <div className="game-victory__stars">🚀 💥</div>
+            <div className="game-victory__stars" style={{ color: 'var(--accent-primary)', display: 'inline-flex', justifyContent: 'center' }}>
+              <RocketIcon size={34} />
+            </div>
             <h2 className="game-victory__title">
-              {isNewHighScore ? '🎉 NEW HIGH SCORE!' : 'GAME OVER'}
+              {isNewHighScore ? 'New High Score!' : 'Shields Depleted'}
             </h2>
-            <p style={{ color: 'var(--text-secondary)' }}>Defend your space base next time!</p>
+            <p style={{ color: 'var(--text-secondary)' }}>Your defense line was breached.</p>
 
             <div className="game-victory__stats">
               <div>
@@ -502,12 +514,12 @@ export default function AsteroidDefenderGame({ deck, cards, onSwitchMode }) {
             </div>
 
             <div className="game-victory__actions">
-              <button className="btn-landing-get-started" onClick={startNewGame}>
-                Try Again 🔄
+              <button className="btn-accent" onClick={startNewGame}>
+                <RepeatIcon size={15} /> Try Again
               </button>
               {onSwitchMode && (
-                <button className="btn-landing-secondary" onClick={() => onSwitchMode('concentration')}>
-                  Switch to Memory Grid 🧩
+                <button className="btn-secondary" onClick={() => onSwitchMode('concentration')}>
+                  <GridIcon size={15} /> Switch to Memory Grid
                 </button>
               )}
             </div>

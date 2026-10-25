@@ -4,6 +4,7 @@ import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../api/client';
 import { formatDuration } from '../utils/formatters';
 import ConfirmModal, { useConfirmDialog } from './ConfirmModal';
+import { FlameIcon, ClockIcon, LogOutIcon } from './Icons';
 import '../styles/hotpotato.css';
 
 export default function HotPotatoGame({ deck, cards, roomId: propRoomId, initialSession, onBackToDeck }) {
@@ -202,8 +203,8 @@ export default function HotPotatoGame({ deck, cards, roomId: propRoomId, initial
               <div key={p.username} className="hotpotato-player-slot filled">
                 {renderAvatar(p)}
                 <div className="hotpotato-player-slot__name">{p.displayName}</div>
-                <div className="hotpotato-player-slot__badge" style={{ color: '#10b981', fontWeight: 700 }}>
-                  +{p.score} pts
+                <div className="hotpotato-player-slot__badge" style={{ color: p.score < 0 ? 'var(--accent-error)' : '#10b981', fontWeight: 700 }}>
+                  {p.score >= 0 ? `+${p.score}` : p.score} pts
                 </div>
               </div>
             ))}
@@ -219,9 +220,11 @@ export default function HotPotatoGame({ deck, cards, roomId: propRoomId, initial
           {/* Top Fuse Timer Bar */}
           <div className="hotpotato-fuse-bar-wrapper">
             <div className="hotpotato-fuse-header">
-              <span>💣 Bomb Fuse</span>
-              <span style={{ color: remSecs <= 10 ? '#ef4444' : 'var(--text-primary)' }}>
-                ⏱️ {formatDuration(remSecs)}
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <FlameIcon size={16} style={{ color: '#ef4444' }} /> Bomb Fuse
+              </span>
+              <span style={{ color: remSecs <= 10 ? '#ef4444' : 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'var(--font-mono)' }}>
+                <ClockIcon size={15} /> {formatDuration(remSecs)}
               </span>
             </div>
             <div className="hotpotato-fuse-bar">
@@ -247,8 +250,8 @@ export default function HotPotatoGame({ deck, cards, roomId: propRoomId, initial
           {/* Active Card Board OR Spectator View */}
           {isHoldingPotato ? (
             <div className="hotpotato-card-board">
-              <div style={{ fontSize: '0.9rem', color: '#ef4444', fontWeight: 800, marginBottom: 'var(--space-2)' }}>
-                🔥 YOU HAVE THE HOT POTATO! ANSWER QUICKLY TO PASS IT!
+              <div style={{ fontSize: '0.85rem', color: '#ef4444', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 'var(--space-2)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <FlameIcon size={15} /> You have the Hot Potato — answer to pass it
               </div>
               <div className="hotpotato-question-text">
                 {session?.currentCard?.frontText || 'Loading card...'}
@@ -268,9 +271,9 @@ export default function HotPotatoGame({ deck, cards, roomId: propRoomId, initial
             </div>
           ) : (
             <div className="hotpotato-spectator-msg">
-              <div>👀 {currentHolderPlayer?.displayName || 'A friend'} has the hot potato!</div>
+              <div><strong>{currentHolderPlayer?.displayName || 'A player'}</strong> has the hot potato.</div>
               <div style={{ fontSize: '0.9rem', color: 'var(--text-tertiary)', marginTop: 'var(--space-2)' }}>
-                Get ready to answer when it gets passed to you!
+                Be ready to answer as soon as it gets passed to you.
               </div>
             </div>
           )}
@@ -278,7 +281,7 @@ export default function HotPotatoGame({ deck, cards, roomId: propRoomId, initial
           {/* Action / Quit Button */}
           <div style={{ marginTop: 'var(--space-6)', display: 'flex', justifyContent: 'center' }}>
             <button type="button" className="btn-secondary" onClick={handleLeaveGame}>
-              🚪 Quit Game
+              <LogOutIcon size={15} /> Quit Game
             </button>
           </div>
         </div>
